@@ -54,7 +54,10 @@ export default function CasesPage() {
               <h1 className="text-3xl font-semibold">Live Bridge</h1>
               <p className="mt-1 text-sm text-muted-foreground">Gespeicherte Fälle aus Quelle, Übersetzung, Prüfung und Freigabe.</p>
             </div>
-            <button className="shrink-0 rounded-xl border px-3 py-2 text-sm font-semibold" onClick={() => setLocation('/translator')}>Übersetzer</button>
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+              <button className="rounded-xl border px-3 py-2 text-sm font-semibold" onClick={() => setLocation('/reports')}>Prüfberichte</button>
+              <button className="rounded-xl border px-3 py-2 text-sm font-semibold" onClick={() => setLocation('/translator')}>Übersetzer</button>
+            </div>
           </div>
         </header>
 
