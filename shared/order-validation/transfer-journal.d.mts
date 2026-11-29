@@ -85,6 +85,7 @@ export function createTransferJournal(options: Readonly<{
   scope: string;
   resources: readonly TransferResource[];
 }>): Readonly<{
+  plan(resource: TransferResource): void;
   receive(resourceId: string, reader: (signal: AbortSignal) =>
     AsyncIterable<Uint8Array> | Iterable<Uint8Array> | Promise<AsyncIterable<Uint8Array> | Iterable<Uint8Array>>,
     options?: Readonly<{ timeoutMs?: number; maxBytes?: number }>): Promise<Readonly<{ attemptId: string; state: ReceiptState }>>;

@@ -42,65 +42,126 @@ export function isPublicEvidenceAddress(address: string): boolean {
 
 /** Administrator-pinned URL and independent server origin configuration are both
  * required. No request body can introduce a URL, digest, resolver or credentials. */
-export function checkTrustedSourcePolicy(source: TrustedEvidenceSource, allowedOrigins: string[]): URL {
-  const url=new URL(source.source_url);
+export function checkHttpsReadTarget(sourceUrl: string, allowedOrigins: string[]): URL {
+  const url=new URL(sourceUrl);
   if(url.protocol!=='https:' || url.username || url.password || url.hash
     || (url.port && url.port!=='443') || isIP(url.hostname.replace(/^\[|\]$/g,''))
     || !allowedOrigins.includes(url.origin)) throw new Error('Source origin is not explicitly trusted');
+  return url;
+}
+export function checkTrustedSourcePolicy(source: TrustedEvidenceSource, allowedOrigins: string[]): URL {
+  const url = checkHttpsReadTarget(source.source_url, allowedOrigins);
   if(!/^[a-f0-9]{64}$/.test(source.expected_sha256) || !source.version_reference?.trim()
     || !MEDIA_TYPES.has(source.media_type) || !Number.isSafeInteger(source.max_bytes)
     || source.max_bytes<1 || source.max_bytes>MAX_BYTES) throw new Error('Trusted source policy is incomplete');
   return url;
 }
 
-/** One HTTPS GET, one pinned public address, normal TLS hostname verification,
- * no redirects, cookies, authorization, compression or shared connection pool. */
-export function fetchPinnedHttps(
+export type PinnedHttpOptions = {
+  signal?: AbortSignal;
+  bearerToken?: string;
+  timeoutMs?: number;
+  snapshotHeader?: string;
+};
+export class SourceTransportError extends Error {
+  constructor(readonly code: string, readonly httpStatus: number | null = null) { super(code); }
+}
+
+/** Open one HTTPS GET. Callers apply origin/DNS policy before using this primitive. */
+export async function openPinnedHttps(
+  source: Pick<TrustedEvidenceSource, 'source_url' | 'media_type' | 'max_bytes'>,
+  address: ResolvedEvidenceAddress,
+  options: PinnedHttpOptions = {},
+  httpsRequest: typeof request = request,
+): Promise<{
+  body: AsyncIterable<Uint8Array>;
+  mediaType: string;
+  resolvedAddress: string;
+  tlsPeerSha256: string;
+  snapshotToken: string | null;
+}> {
+  if (options.bearerToken !== undefined && !/^[A-Za-z0-9._~+/-]+=*$/.test(options.bearerToken))
+    throw new SourceTransportError('INVALID_CREDENTIAL');
+  const url = new URL(source.source_url), controller = new AbortController();
+  const abort = () => controller.abort();
+  options.signal?.addEventListener('abort', abort, { once: true });
+  if (options.signal?.aborted) abort();
+  const timer = setTimeout(abort, options.timeoutMs ?? 10_000);
+  const cleanup = () => { clearTimeout(timer); options.signal?.removeEventListener('abort', abort); };
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (error: unknown) => {
+      cleanup();
+      if (!settled) {
+        const code = (error as { code?: string })?.code ?? '';
+        const tlsCodes = ['CERT_HAS_EXPIRED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN',
+          'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'ERR_TLS_CERT_ALTNAME_INVALID', 'CERT_NOT_YET_VALID'];
+        reject(error instanceof SourceTransportError ? error
+          : new SourceTransportError(tlsCodes.includes(code) ? 'TLS_VALIDATION_FAILED' : 'TRANSPORT_FAILED'));
+      }
+    };
+    const req = httpsRequest(url, {
+      method: 'GET', agent: false, rejectUnauthorized: true, servername: url.hostname,
+      signal: controller.signal, family: address.family,
+      lookup: ((_host: unknown, opts: any, callback: any) => opts?.all
+        ? callback(null, [address]) : callback(null, address.address, address.family)) as any,
+      headers: { Accept: source.media_type, 'Accept-Encoding': 'identity', 'User-Agent': 'PetraPlan-Read-Only/1',
+        ...(options.bearerToken ? { Authorization: 'Bearer ' + options.bearerToken } : {}) },
+    }, res => {
+      const rejectResponse = (code: string) => {
+        const error = new SourceTransportError(code, res.statusCode ?? null);
+        res.destroy(); req.destroy(); fail(error);
+      };
+      if (res.statusCode !== 200) { rejectResponse('HTTP_STATUS'); return; }
+      const mediaType = String(res.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+      if (mediaType !== source.media_type || !['', 'identity'].includes(String(res.headers['content-encoding'] ?? ''))) {
+        rejectResponse('CONTENT_TYPE_OR_ENCODING'); return;
+      }
+      const socket = res.socket as TLSSocket;
+      const fingerprint = socket.getPeerCertificate?.()?.fingerprint256?.replaceAll(':', '').toLowerCase() ?? '';
+      if (!socket.authorized || !/^[0-9a-f]{64}$/.test(fingerprint) || socket.remoteAddress !== address.address) {
+        rejectResponse('TLS_PEER_MISMATCH'); return;
+      }
+      const declaredLength = res.headers['content-length'];
+      if (declaredLength !== undefined && (!/^\d+$/.test(String(declaredLength)) || Number(declaredLength) > source.max_bytes)) {
+        rejectResponse('SIZE_LIMIT'); return;
+      }
+      const token = options.snapshotHeader ? res.headers[options.snapshotHeader] : undefined;
+      const snapshotToken = typeof token === 'string' && token.length > 0 && token.length <= 256 ? token : null;
+      settled = true;
+      const body = (async function* () {
+        let size = 0;
+        try {
+          for await (const chunk of res) {
+            if (!(chunk instanceof Uint8Array)) throw new SourceTransportError('INVALID_CHUNK');
+            size += chunk.length;
+            if (size > source.max_bytes) throw new SourceTransportError('SIZE_LIMIT');
+            yield chunk;
+          }
+          if (!res.complete || (declaredLength !== undefined && size !== Number(declaredLength)))
+            throw new SourceTransportError('TRUNCATED_RESPONSE');
+        } catch (error) {
+          throw error instanceof SourceTransportError ? error : new SourceTransportError('TRUNCATED_OR_ABORTED');
+        } finally { cleanup(); res.destroy(); }
+      })();
+      resolve({ body, mediaType, resolvedAddress: address.address, tlsPeerSha256: fingerprint, snapshotToken });
+    });
+    req.on('error', fail);
+    req.end();
+  });
+}
+
+/** Existing fixed-document API retains its policy, return shape and hash check. */
+export async function fetchPinnedHttps(
   source: TrustedEvidenceSource,
   address: ResolvedEvidenceAddress,
   httpsRequest: typeof request = request,
 ): Promise<RetrievedEvidence> {
-  const url=new URL(source.source_url);
-  return new Promise((resolve,reject)=>{
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),10_000);
-    const finish=(error:Error|null,value?:RetrievedEvidence)=>{
-      clearTimeout(timer);
-      if(error) reject(error); else resolve(value!);
-    };
-    const req=httpsRequest(url,{
-      method:'GET',agent:false,rejectUnauthorized:true,servername:url.hostname,
-      signal:controller.signal,family:address.family,
-      lookup:((_host:unknown,options:any,callback:any)=>options?.all?callback(null,[address]):callback(null,address.address,address.family)) as any,
-      headers:{Accept:source.media_type,'Accept-Encoding':'identity','User-Agent':'PetraPlan-Evidence-Reader/1'},
-    },res=>{
-      const fail=(message:string)=>{res.destroy();req.destroy();finish(new Error(message));};
-      if(res.statusCode!==200) {fail('Evidence source did not return HTTP 200; redirects are not followed');return;}
-      const mediaType=String(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
-      if(mediaType!==source.media_type || !['','identity'].includes(String(res.headers['content-encoding']??''))) {
-        fail('Evidence content type or encoding does not match its trusted policy');return;
-      }
-      const socket=res.socket as TLSSocket;
-      const fingerprint=socket.getPeerCertificate?.()?.fingerprint256?.replaceAll(':','').toLowerCase()??'';
-      if(!socket.authorized || !/^[0-9a-f]{64}$/.test(fingerprint)
-        || socket.remoteAddress!==address.address) {fail('Evidence TLS peer or pinned address could not be verified');return;}
-      const declaredLength=res.headers['content-length'];
-      if(declaredLength!==undefined && (!/^\d+$/.test(String(declaredLength)) || Number(declaredLength)>source.max_bytes)) {
-        fail('Evidence response exceeds its configured size limit');return;
-      }
-      const parts:Buffer[]=[];let size=0;
-      res.on('data',(chunk:Buffer)=>{size+=chunk.length;if(size>source.max_bytes)fail('Evidence response exceeds its configured size limit');else parts.push(chunk);});
-      res.on('error',error=>finish(error));
-      res.on('aborted',()=>finish(new Error('Evidence response was truncated')));
-      res.on('end',()=>{
-        if(!res.complete || (declaredLength!==undefined && size!==Number(declaredLength))) {
-          finish(new Error('Evidence response was truncated'));return;
-        }
-        finish(null,{bytes:Buffer.concat(parts),mediaType,resolvedAddress:address.address,tlsPeerSha256:fingerprint});
-      });
-    });
-    req.on('error',error=>finish(error));req.end();
-  });
+  const response = await openPinnedHttps(source, address, {}, httpsRequest);
+  const chunks: Buffer[] = [];
+  for await (const chunk of response.body) chunks.push(Buffer.from(chunk));
+  return { bytes: Buffer.concat(chunks), mediaType: response.mediaType,
+    resolvedAddress: response.resolvedAddress, tlsPeerSha256: response.tlsPeerSha256 };
 }
 
 export async function retrieveTrustedSource(

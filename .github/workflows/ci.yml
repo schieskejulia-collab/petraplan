@@ -15,6 +15,8 @@ jobs:
           node-version: 24
       - run: npm install
       - run: npm test
+      - name: Type-check controlled order read API entry
+        run: npx tsc api/sources/order-review.ts --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext
       - run: npm run test:decision-integrity
       - uses: actions/setup-python@v5
         with:

@@ -84,6 +84,15 @@ export function createTransferJournal(options) {
   emit("operation_started", {});
 
   return Object.freeze({
+    plan(resource) {
+      ensureRunning();
+      const checked = validateResource(resource);
+      if (resourceMap.has(checked.id) || log.resources.length >= 100) throw Error("INVALID_RESOURCE_PLAN");
+      const entry = { ...checked, state: "not_started", attempts: [] };
+      log.resources.push(entry); resourceMap.set(entry.id, entry);
+      emit("resource_planned", { resourceId: entry.id });
+    },
+
     async receive(resourceId, reader, { timeoutMs = 30000, maxBytes = 2 * 1024 * 1024 } = {}) {
       ensureRunning();
       const r = resourceMap.get(resourceId);
