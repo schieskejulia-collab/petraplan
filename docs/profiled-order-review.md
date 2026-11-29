@@ -140,3 +140,10 @@ falsche Entwarnungen, exakte Rechenfälle, ein umbenanntes Profil sowie die CLI
 mit neuen temporären Dateien. Vorhandene mobile Tests laufen im selben
 CI-Testschritt weiter. Originale SAP-Dateien, A und B werden nicht als öffentliche
 Fixtures oder App-Assets hinzugefügt.
+
+## Übertragung und Verarbeitung beobachten
+
+Die CLI enthält nun tatsächliche lokale Empfangs- und Verarbeitungsnachweise
+und schreibt zusätzlich einen separaten Transferbericht. Historische ERP-
+Abrufzeiten bleiben unbewiesen. Vertrag, Fehlerpfade und Grenzen stehen in
+[transfer-evidence.md](transfer-evidence.md).
