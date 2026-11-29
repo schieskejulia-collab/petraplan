@@ -1,0 +1,62 @@
+/** Explicit test-only interpretation of the supplied A contract, after B was known. */
+export const syntheticOrderProfileV2 = {
+  id: "synthetic-order-review-v2", version: "2.0.0", purpose: "test-only",
+  service: "ZSYNTH_SALES_ORDER_SRV",
+  evidenceReferences: [
+    "supplied-synthetic-A:README:field-descriptions-and-R1-R12",
+    "docs/profiled-order-review.md:interpretation-v2",
+  ],
+  requiredRuleId: "R9", formatRuleId: "R8",
+  headers: {
+    collection: "A_SalesOrder", keys: ["SalesOrder"],
+    fields: {
+      SalesOrder: { kind: "digits", length: 10, required: true },
+      SalesOrderType: { kind: "string", required: false },
+      SalesOrganization: { kind: "string", required: false },
+      SoldToParty: { kind: "string", required: false },
+      CreationDate: { kind: "odata_date", required: false },
+      TransactionCurrency: { kind: "currency", required: true },
+      TotalNetAmount: { kind: "decimal", minScale: 2, maxScale: 2, signed: true, required: true },
+      OverallSDProcessStatus: { kind: "string", required: false },
+      PurchaseOrderByCustomer: { kind: "string", required: false },
+    },
+  },
+  items: {
+    collection: "A_SalesOrderItem", keys: ["SalesOrder", "SalesOrderItem"],
+    fields: {
+      SalesOrder: { kind: "digits", length: 10, required: true },
+      SalesOrderItem: { kind: "digits", length: 6, required: true },
+      Material: { kind: "string", required: false },
+      SalesOrderItemText: { kind: "string", required: false },
+      RequestedQuantity: { kind: "decimal", minScale: 0, maxScale: 3, signed: false, required: true },
+      RequestedQuantityUnit: { kind: "string", required: true },
+      NetPriceAmount: { kind: "decimal", minScale: 2, maxScale: 2, signed: true, required: true },
+      NetPriceQuantity: { kind: "positive_integer", required: true },
+      NetPriceQuantityUnit: { kind: "string", required: true },
+      NetAmount: { kind: "decimal", minScale: 2, maxScale: 2, signed: true, required: true },
+      TransactionCurrency: { kind: "currency", required: true },
+      SDProcessStatus: { kind: "string", required: false },
+    },
+  },
+  relationPairs: [["SalesOrder", "SalesOrder"]],
+  coverage: {
+    comparator: "ascii_lexical",
+    assumptions: [
+      "All requests below saw one consistent snapshot; no data changed between requests.",
+      "Both collections were requested without $filter and without $select.",
+      "Results are ordered ascending by the stated $orderby; the order of records with equal keys is undefined.",
+    ],
+  },
+  rules: [
+    { id: "unique-headers", ruleId: "R1", op: "unique", collection: "headers", errorCode: "DUP_HEADER_KEY" },
+    { id: "unique-items", ruleId: "R1", op: "unique", collection: "items", errorCode: "DUP_ITEM_KEY" },
+    { id: "item-parent", ruleId: "R2", op: "reference", errorCode: "ORPHAN_ITEM", unknownCode: "U_PARENT_COVERAGE_UNPROVEN" },
+    { id: "minimum-items", ruleId: "R3", op: "minimum", min: 1, policy: "complete_scope_only", errorCode: "NO_ITEMS", unknownCode: "U_RETRIEVAL_INCOMPLETE" },
+    { id: "item-price", ruleId: "R4", op: "price", quantity: "RequestedQuantity", price: "NetPriceAmount", priceQuantity: "NetPriceQuantity", amount: "NetAmount",
+      unit: "RequestedQuantityUnit", priceUnit: "NetPriceQuantityUnit", errorCode: "ITEM_AMOUNT_MISMATCH", unitCode: "U_UNIT_CONVERSION", roundingCode: "U_ROUNDING_UNDEFINED" },
+    { id: "header-sum", ruleId: "R5", op: "sum", headerAmount: "TotalNetAmount", itemAmount: "NetAmount", headerCurrency: "TransactionCurrency", itemCurrency: "TransactionCurrency",
+      errorCode: "TOTAL_MISMATCH", keyCode: "U_KEY_CONFLICT", currencyCode: "U_CURRENCY_NO_RATE", incompleteCode: "U_RETRIEVAL_INCOMPLETE" },
+    { id: "item-currency", ruleId: "R6", op: "currency", headerCurrency: "TransactionCurrency", itemCurrency: "TransactionCurrency", errorCode: "CURRENCY_MISMATCH" },
+    { id: "negative-meaning", ruleId: "R10", op: "negative", fields: ["NetPriceAmount", "NetAmount"], unknownCode: "U_SEMANTICS_UNDOCUMENTED" },
+  ],
+};
