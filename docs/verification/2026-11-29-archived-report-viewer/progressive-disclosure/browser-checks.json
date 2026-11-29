@@ -1,0 +1,60 @@
+{
+  "checks": [
+    "empty report entry works",
+    "390x844 complete initial overview including primary and supporting actions fits without scroll",
+    "source rows are not dumped into initial overview",
+    "all 304 messages retained in overview",
+    "all 18 head rows selectable",
+    "320x740 primary overview action fits without scroll",
+    "320px overview has no horizontal overflow",
+    "order identity pinned before drilling down",
+    "complete four-stage order overview fits in first screen",
+    "level change places accessible focus on the new heading",
+    "original rows start collapsed",
+    "exact original header amount remains available on demand",
+    "opening another original row closes the previous row",
+    "context stays pinned while scrolling deep original evidence",
+    "comparison status remains visible while reading evidence",
+    "order identifier survives long evidence scroll",
+    "stage navigation restores start instead of carrying old scroll offset",
+    "current stage is explicit",
+    "diagnostic groups stay collapsed until selected",
+    "finding exposes a separate original-value drilldown",
+    "back one level retains the same selected head",
+    "return to overall view preserves selected head",
+    "return to whole picture restores its top",
+    "first duplicate head keeps its own original amount",
+    "second duplicate head remains a distinct selectable source",
+    "both decimal findings preserved behind overview",
+    "precise original field pointer preserved",
+    "JSON number remains a number in detailed evidence",
+    "orphan items stay reachable from whole-run diagnostics",
+    "file identity available without scrolling past all original rows",
+    "download keeps original frozen report bytes",
+    "invalid replacement removes prior report and pinned context",
+    "analyst review remains distinct from adapter evidence",
+    "solution key remains excluded",
+    "close removes the full report navigation state",
+    "reload leaves no archived data persisted",
+    "no report uploads or API calls; only existing font GETs attempted and blocked",
+    "no browser runtime errors"
+  ],
+  "count": 38,
+  "externalRequests": [
+    {
+      "method": "GET",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    },
+    {
+      "method": "GET",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    }
+  ],
+  "browserErrors": [],
+  "reportSha256": "4525a00f4cab9bfb6936e53989913d29dd211a20651fd55c474338a8fc9cdabf",
+  "viewports": [
+    "390x844",
+    "320x740"
+  ],
+  "type": "production-build assets fulfilled from disk; no hosted acceptance; unchanged source/report parser"
+}

@@ -1,5 +1,10 @@
 # Lokaler Nachweis: archivierte SAP-Prüfberichte
 
+Historischer Erstnachweis der ursprünglichen Ansicht am Commit
+`2d3bf9b7cacfa2dec9dabbcca8423192ad213838`. Die nachfolgende kompakte Übersicht
+mit schrittweiser Offenlegung ist separat unter `progressive-disclosure/`
+dokumentiert; dieser ursprüngliche Nachweis wird nicht umgeschrieben.
+
 Basis: integration/truth-chain-52-53-54, 34d7ac5b755353e3087fc7983f8ebc5b93667c9e.
 Diese Änderung ergänzt ausschließlich Anzeige und Import eines vorhandenen Laufberichts.
 

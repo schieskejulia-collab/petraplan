@@ -5,6 +5,34 @@ lokale SAP-Adapterläufe. Einstieg: **Fälle → Prüfberichte → Prüfbericht 
 Die Ansicht verwendet die bestehende monochrome App-Oberfläche und benötigt für
 den lokalen Dateiinhalt weder API-Zugang noch Anmeldung.
 
+## Erst das Gesamtbild, dann die Kette
+
+Nach dem Öffnen erscheint zuerst eine kompakte Laufübersicht mit Umfang,
+gespeichertem Prüfstatus und Auswahl des Auftragskopfs. Originaltabellen,
+Diagnoselisten und technische Dateiidentität füllen diese Einstiegsansicht nicht.
+
+**Gesamtbild → Auftrag im Überblick → Quelle / Zuordnung / Prüfung / Belege →
+einzelne Fundstelle oder Originalzeile** ist der Navigationsweg. Die Übersicht
+des Auftrags zeigt alle vier Stufen gleichzeitig. Jede Stufe wird separat
+geöffnet; ein Wechsel übernimmt keinen alten Scrollversatz.
+
+Eine feststehende Kontextleiste erhält innerhalb der Kette Auftragskennung,
+Kopfzeile, Betragsvergleich und Abdeckung. Sie kennzeichnet die aktuelle Stufe
+und bietet den direkten Rückweg zum Gesamtbild. Zurück zur Auftragsübersicht
+behält dieselbe Kopfzeile; auch im Gesamtbild bleibt die Auswahl erhalten.
+
+Originalzeilen starten geschlossen. Beim Öffnen einer anderen Quellzeile wird
+die vorherige über die native Details-Gruppe geschlossen. Prüfmeldungen sind
+zunächst nach Bereich gruppiert; danach lassen sich der konkrete Befund und
+sein Originalwert einzeln öffnen. Zusätzlich zu lesbaren Titeln bleiben die
+Originalcodes und JSON-Fundstellen zugänglich. Diese Darstellung bestätigt
+keine neue Zuordnung oder fachliche Prüfung.
+
+Der Dateibereich enthält Prüfsummen, Download, Wechsel und Schließen des
+Berichts. Die Quellen- und Importverträge bleiben unverändert. Der lokale
+Browsernachweis für diese Navigation liegt unter
+`docs/verification/2026-11-29-archived-report-viewer/progressive-disclosure/`.
+
 ## Ergebnis und Grenzen
 
 Der Benutzer wählt die JSON-Berichtsdatei, beispielsweise
@@ -79,6 +107,9 @@ stillschweigend als kompatibel behandelt.
 - Die neuen Prüfungen verwenden kleine erfundene Anzeige-Envelope-Daten,
   keinen nachträglich als unbekannt bezeichneten Fremddatensatz.
 
-Ein lokaler Browserlauf mit dem separat gespeicherten echten Archivbericht ist
-zusätzlich zu dokumentieren. Ein lokaler Build und lokale Tests belegen keine
-gehostete Bereitstellung, keinen Login und keine produktive Gesamtabnahme.
+Lokale Browserläufe mit dem separat gespeicherten echten Archivbericht sind im
+Verifikationsordner dokumentiert. Der ursprüngliche 26-Bedingungen-Nachweis
+gehört zur ersten Ansicht; der nachfolgende 38-Bedingungen-Nachweis prüft die
+Übersicht mit schrittweiser Offenlegung auf 390 × 844 und 320 × 740.
+Ein lokaler Build und lokale Tests belegen keine gehostete Bereitstellung,
+keinen Login und keine produktive Gesamtabnahme.
