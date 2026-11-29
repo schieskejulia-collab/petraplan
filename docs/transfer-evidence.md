@@ -122,3 +122,11 @@ Wiederholungen, getrennte Verarbeitungsfehler, unbekannte frühere Abrufzeiten,
 gesperrte Überschreibungen und TypeScript-Verbraucher ab. Die ursprünglichen
 Auftragstests laufen unverändert weiter. A/B und echte Kundenquellen werden
 nicht als öffentliche Testdaten hinzugefügt.
+
+## Verbundener HTTPS-Testweg
+
+Der separate [kontrollierte Auftrags-Testweg](controlled-order-read.md) nutzt
+dieses Journal nun für tatsächlich beobachtete HTTPS-Antwortseiten und bindet
+sie an die Auftragsauswertung. Der lokale Dateiweg bleibt separat verfügbar.
+Die Grenzen dieses Journals zu unabhängigen Zeitstempeln, Aufbewahrung und
+Quellenauthentifizierung werden dadurch nicht aufgehoben.

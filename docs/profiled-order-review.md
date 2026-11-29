@@ -65,9 +65,12 @@ Sortierwiderspruch, Filter/Select, falsche Zähler, falscher Servicepfad, fehlen
 Annahmen oder nicht eingeschlossene erfolgreiche Folgeseiten entziehen diese
 Grundlage. Ein Aufrufer-Flag complete:true ändert daran nichts. Ungültige
 Elternschlüssel oder Referenzen verhindern Folgebehauptungen zu Vollständigkeit
-und Waisen. Mehrere erfolgreich gelieferte Seiten sind in diesem ersten
-Abrufvertrag ausdrücklich noch nicht unterstützt. Eine tatsächliche Pagination-
-und Snapshot-Garantie des Quellsystems bleibt separat zu belegen.
+und Waisen. Der bisherige Einseitenvertrag wertet mehrere erfolgreiche Seiten weiterhin
+nicht stillschweigend als vollständig. Der kontrollierte HTTPS-Testweg besitzt
+dafür einen eigenen, bytegebundenen Seitenverbund: Originalseiten, Requests,
+Hashes, Fortsetzungen und Gesamtzeilen werden gegen die Zusammenstellung geprüft.
+Details stehen in [controlled-order-read.md](controlled-order-read.md). Die
+eigentliche Pagination- und Snapshot-Garantie der Quelle bleibt separat zu belegen.
 
 ## Rechen- und Befundregeln
 
