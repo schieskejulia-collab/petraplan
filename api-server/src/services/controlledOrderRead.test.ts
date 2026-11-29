@@ -316,7 +316,7 @@ test('HTTP entry is disabled by default and rejects extra payload fields before 
 });
 
 test('HTTP entry requires an authenticated reviewer and an explicit source grant', async () => {
-  for (const [actor, canReview, expected] of [['reviewer', false, 403], ['other-user', true, 409]] as const) {
+  for (const [actor, canReview, expected] of [['reviewer', false, 403], ['other-user', true, 403]] as const) {
     const h = createOrderReadHandler(async () => ({ user: { id: actor }, role: { active: true, can_review: canReview } }),
       environment, opts => createControlledOrderReader(opts, dependencies()));
     const res = response(); await h({ method: 'POST', body: { sourceId: source.id } }, res);
@@ -339,4 +339,17 @@ test('HTTP entry uses server credentials and returns the complete controlled rea
   assert.ok(checks >= 7);
   assert.equal(JSON.stringify(res.body).includes(token), false);
   assert.ok(observed.every(r => r.auth === 'Bearer ' + token && !r.auth.includes('incoming-user-token')));
+});
+
+test('HTTP entry withholds even the partial trace when permission is revoked during the run', async () => {
+  let checks = 0;
+  const h = createOrderReadHandler(async () => {
+    checks++;
+    return { user: { id: 'reviewer' }, role: { active: true, can_review: checks < 4 } };
+  }, environment, opts => createControlledOrderReader(opts, dependencies()));
+  const res = response(); await h({ method: 'POST', body: { sourceId: source.id } }, res);
+  assert.equal(observed.length, 1);
+  assert.equal(res.statusCode, 403);
+  assert.deepEqual(Object.keys(res.body), ['error']);
+  assert.equal(JSON.stringify(res.body).includes('executionTrace'), false);
 });

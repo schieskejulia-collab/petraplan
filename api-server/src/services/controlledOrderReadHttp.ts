@@ -40,6 +40,8 @@ export function createOrderReadHandler(authenticate: Authenticate,
         },
       });
       const report = await reader.run(req.body, context.user.id);
+      if (report.failure?.code === 'READ_NOT_AUTHORIZED')
+        return res.status(403).json({ error: 'Source read permission unavailable' });
       return res.status(report.state === 'blocked' ? 409 : 200).json(report);
     } catch {
       return res.status(503).json({ error: 'Controlled test read unavailable' });
