@@ -12,7 +12,10 @@ Die CLI erzeugt zusätzlich zum neuen Prüfbericht eine separate Datei:
 
     node scripts/profiled-order-review.mjs --headers heads.json --items items.json --scope scope.json --output review.json
 
-Das schreibt review.json und review.json.transfer.json. Der optionale Parameter
+Das schreibt review.json, review.json.transfer.json und inzwischen zusätzlich
+review.json.checkpoints.ndjson. Die während des lokalen Laufs geschriebenen
+Speicherpunkte und deren Grenzen beschreibt [Lokale Wiederherstellung](transfer-checkpoint-recovery.md).
+Der optionale Parameter
 --trace-output legt einen anderen Pfad für den separaten Nachweis fest. Beide
 Ausgaben verwenden exklusive Dateierstellung. Die Trace-Datei wird vor dem Lesen
 reserviert, damit auch fehlende Dateien, beschädigtes UTF-8, JSON-Fehler oder
@@ -100,12 +103,17 @@ Prüfbericht einschließlich Dauer und SHA-256. Ein aufgelöstes Dateischreiben 
 keine fsync-/Backup-/dauerhafte Speicherbestätigung. Ein Berichtschreibfehler
 ändert nicht nachträglich einen bereits ausgeführten Prüfschritt.
 
-Die Trace-Datei kann ihre eigene dauerhafte Speicherung nicht bestätigen. Bei
+Die finale Trace-Datei kann ihre eigene dauerhafte Speicherung nicht bestätigen. Bei
 Prozessabbruch kann eine reservierte Datei leer oder unvollständig sein. Dieses
 erste Modul ist kein absturzfestes Audit-Log. Es hat keinen unabhängigen
 Zeitstempel, keine Signatur, keine Quellenauthentifizierung, keine Schreib- oder
 Freigabeautorität. Eine Hashprüfung braucht eine separat vertrauenswürdig
 aufbewahrte Referenz, um nachträgliches Umschreiben zu erkennen.
+
+Der lokale CLI-Weg besitzt jetzt zusätzlich ein getrenntes, während des Laufs
+geschriebenes Checkpoint-Log. Es erlaubt das lesende Wiederherstellen eines
+vollständigen protokollierten Stands. Es hebt die Grenzen zu physischem
+Stromausfall, Manipulationsschutz und automatischer Fortsetzung nicht auf.
 
 Auch auf Fehlerpfaden bleiben Eingaben und vorhandene Ausgaben unverändert.
 Ein Dateifehler/Einlesefehler ergibt Exitcode 1, Vertragsprobleme im erzeugten
