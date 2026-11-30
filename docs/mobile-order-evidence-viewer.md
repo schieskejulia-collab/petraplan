@@ -10,6 +10,7 @@ Die bisherige Ansicht unter `/reports` liest archivierte `sap-order-snapshot-v1`
 - lokale CLI-Berichte mit `reportType: profiled-order-review-v1`, Regelergebnis und Transferjournal;
 - `controlled-order-read-v1` mit Ergebnis oder blockiertem Abruf;
 - separate `profiled-review-transfer-evidence-v1`-Nachweise, auch wenn der lokale Lauf keine Ergebnisdatei schreiben konnte.
+- `transfer-checkpoint-recovery-v1` als lesenden Speicherpunkt ohne fachliche Auswertung; siehe [Wiederherstellungsgrenzen](transfer-checkpoint-recovery.md).
 
 Zuerst erscheinen Gesamtstatus, Fehler, Unentscheidbares, nicht ausgewertete und erfüllte Regeln. Gezählt werden Regelbewertungen, nicht Aufträge oder Dateien. Von dort führen vier Ansichten zu Übertragung, Regelbewertungen, Originaldaten und Dateibasis. Gesamtstatus und Laufkontext bleiben oben stehen. Die Prüfungsliste behält beim Rückweg ihren Filter und ihre Seitengröße. Listen zeigen zunächst 30 Einträge; vollständige Rohdaten und Journale bleiben hinter Details erreichbar.
 

@@ -68,7 +68,8 @@ export default function OrderReportsPage() {
     || (filter === "findings" ? value.outcome === "error" || value.outcome === "undecidable" : value.outcome === filter));
   const active = selected === null ? undefined : checks[selected];
   const failure = report?.controlled?.failure;
-  const status = !report ? "Kein Bericht geöffnet" : failure ? "Abruf blockiert · keine fachliche Auswertung"
+  const status = !report ? "Kein Bericht geöffnet" : report.recovery ? "Wiederhergestellter Speicherpunkt · keine fachliche Auswertung"
+    : failure ? "Abruf blockiert · keine fachliche Auswertung"
     : !validation && trace?.state === "failed" ? "Übertragung fehlgeschlagen · keine fachliche Auswertung"
     : validation?.contractProblems.length ? "Quellvertrag nicht auswertbar"
     : counts.errors ? "Fehler im gespeicherten Prüflauf"
@@ -122,11 +123,20 @@ export default function OrderReportsPage() {
       {report && <>
         {view === "overview" && <>
           <section className={`${panel} space-y-3`}><h2 className="text-lg font-semibold">{status}</h2>
-            <p className="text-sm">{report.kind === "controlled" ? "Kontrollierter HTTPS-Testabruf" : trace ? "Lokaler Dateilauf" : "Gespeicherte Regelauswertung ohne Übertragungsjournal"}</p>
+            <p className="text-sm">{report.recovery ? "Letzter vollständig lesbarer Speicherpunkt aus einem lokalen Protokoll" : report.kind === "controlled" ? "Kontrollierter HTTPS-Testabruf" : trace ? "Lokaler Dateilauf" : "Gespeicherte Regelauswertung ohne Übertragungsjournal"}</p>
             {validation && <div className="grid grid-cols-2 gap-3">{[["Fehler", counts.errors], ["Unentscheidbar", counts.undecidable], ["Nicht geprüft", counts.notEvaluated], ["Regel erfüllt", counts.passed]].map(([name, n]) => <div key={name} className="rounded-xl border p-3"><p className="text-2xl font-semibold">{n}</p><p className="text-xs">{name}</p></div>)}</div>}
             <p className="text-sm text-muted-foreground">Gezählt werden Regelbewertungen, nicht Dateien oder Aufträge. Ein abgeschlossener Empfang ist keine fachliche Freigabe.</p>
             {failure && <p className="text-sm">Beobachteter Abbruch: {failure.phase} · {failure.code}. Ursache unbekannt; Datenverlust nicht nachgewiesen.</p>}
             {validation?.contractProblems.map((p, i) => <p key={i} className="font-mono text-xs">{p.code}</p>)}
+            {report.recovery && <>
+              <p className="text-sm">Letzte protokollierte Grenze: {report.recovery.lastBoundary}. {report.recovery.verifiedRecords} vollständige Speicherpunkte gelesen.</p>
+              <p className="text-xs text-muted-foreground">Zeitangabe des Speicherpunkts (lokale Uhr): {report.recovery.lastCheckpointCreatedAt}</p>
+              <p className="text-sm">{report.recovery.state === "closed_record_observed" ? "Eine Abschlussmarkierung ist enthalten. Daraus wird kein fachliches Ergebnis wiederhergestellt." : "Ein vollständiger Abschluss ist nicht belegt. Ursache und spätere Ereignisse bleiben unbekannt."}</p>
+              <p className="text-sm">Berichtsausgabe laut Speicherpunkt: {report.recovery.reportPersistence.state === "written" ? "geschrieben; Dateiinhalt hier nicht erneut geprüft" : report.recovery.reportPersistence.state === "write_failed" ? "Schreiben fehlgeschlagen" : "Schreiben nicht bestätigt"}.</p>
+              {report.recovery.ignoredTailBytes > 0 && <p className="text-sm">{report.recovery.ignoredTailBytes} Bytes eines unvollständigen Endes wurden verworfen. Sie gelten nicht als bestätigter Speicherpunkt.</p>}
+              <p className="text-sm font-semibold">Keine automatische Fortsetzung. Ein Neustart braucht einen neuen Vorgang und erneut geprüfte Eingaben.</p>
+              <details><summary className="cursor-pointer py-2 text-sm">Wiederherstellungsbasis und Grenzen</summary><Raw value={report.recovery} /></details>
+            </>}
           </section>
           <section className="grid grid-cols-2 gap-3" aria-label="Belegkette">{(["transfer", "checks", "sources", "file"] as View[]).map(next => <button key={next} className={`${panel} text-left text-sm font-semibold`} onClick={() => navigate(next)}>{titles[next]} →</button>)}</section>
           <section className={`${panel} space-y-3`}><h2 className="font-semibold">Abdeckung laut Bericht</h2>
@@ -148,7 +158,7 @@ export default function OrderReportsPage() {
         {view === "transfer" && <>
           <section className={`${panel} space-y-3`}><h2 className="font-semibold">Empfang und Verarbeitung getrennt</h2>
             {trace ? <><p className="text-sm">Journalstatus: {readableState(trace.state)} · Dauer: {trace.durationMs === null ? "nicht belegt" : `${trace.durationMs.toFixed(1)} ms`}</p>
-              <p className="text-xs text-muted-foreground">Dauer aus monotoner Prozessuhr; Zeitstempel aus lokaler Uhr. Kein unabhängiger Zeitstempel, keine Garantie einer dauerhaften Speicherung oder Wiederaufnahme nach Stromausfall.</p>
+              <p className="text-xs text-muted-foreground">Dauer aus monotoner Prozessuhr; Zeitstempel aus lokaler Uhr. Kein unabhängiger Zeitstempel. Lokale Speicherpunkte ermöglichen das Lesen eines protokollierten Stands; sie garantieren keine Hardware-Sicherheit oder automatische Wiederaufnahme nach Stromausfall.</p>
               <details><summary className="cursor-pointer py-2 text-sm">Phasen und zeitliche Ereigniskette</summary><Raw value={{ startedAt: trace.startedAt, endedAt: trace.endedAt, stages: trace.stages, events: trace.events }} /></details></>
               : <p>Dieser Bericht enthält kein Übertragungsjournal. Dauer und Empfang sind hier nicht belegt.</p>}
           </section>

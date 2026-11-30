@@ -72,6 +72,17 @@ const sidecar = z.object({ schema: z.literal("profiled-review-transfer-evidence-
   executionTrace: trace, executionTraceSha256: hash, tracePersistenceIndependentlyVerified: z.literal(false),
   reportPersistence: z.object({ state: z.enum(["not_written", "written", "write_failed"]) }).passthrough(),
 }).passthrough();
+const recovered = z.object({ schema: z.literal("transfer-checkpoint-recovery-v1"),
+  executionTrace: trace, executionTraceSha256: hash,
+  recovery: z.object({ logSha256: hash, lastRecordSha256: hash, verifiedRecords: count.min(1).max(4096),
+    tailState: z.enum(["incomplete_tail_ignored", "no_partial_tail_observed"]), ignoredTailBytes: count,
+    lastBoundary: label, lastCheckpointCreatedAt: timestamp, completionRecorded: z.boolean(), state: z.enum(["closed_record_observed", "completion_unproven"]),
+    automaticResumeAllowed: z.literal(false), newOperationRequiredForRestart: z.literal(true), activeWriterRuledOut: z.literal(false),
+    independentlyTimestamped: z.literal(false), durableStorageIndependentlyVerified: z.literal(false), rootCause: z.literal("unknown"), dataLossProven: z.literal(false),
+  }),
+  reportPersistence: z.object({ state: z.enum(["not_written", "written", "write_failed"]), sha256: hash.optional() }),
+  validation: z.null(), releaseAuthority: z.literal("none"), writePolicy: z.literal("forbidden"),
+}).passthrough();
 const controlled = z.object({ reportType: z.literal("controlled-order-read-v1"),
   state: z.enum(["completed", "restricted", "blocked"]), sourceId: label.nullable(),
   purpose: z.literal("test-only"), releaseAuthority: z.literal("none"), writePolicy: z.literal("forbidden"),
@@ -90,7 +101,9 @@ export type DisplayTrace = z.infer<typeof trace>;
 export type OrderReport = { kind: "local" | "controlled"; validation: z.infer<typeof review> | null;
   trace: DisplayTrace | null; traceHashChecked: boolean; fileSha256: string;
   collections: Record<string, "headers" | "items">;
-  controlled: z.infer<typeof controlled> | null };
+  controlled: z.infer<typeof controlled> | null; recovery: (z.infer<typeof recovered>["recovery"] & {
+    reportPersistence: z.infer<typeof recovered>["reportPersistence"];
+  }) | null };
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 // Display addressing only, not a second rule implementation. Tests bind this to the engine's profile.
 const addressedProfile = { id: "synthetic-order-review-v2", version: "2.0.0",
@@ -147,6 +160,7 @@ export async function parseOrderReport(bytes: ArrayBuffer): Promise<OrderReport>
   const raw = object(decoded) ? decoded : {};
   let validation: OrderReport["validation"], execution: DisplayTrace | null = null;
   let network: OrderReport["controlled"] = null;
+  let recovery: OrderReport["recovery"] = null;
   if (raw.reportType === "controlled-order-read-v1") {
     const parsed = controlled.safeParse(raw);
     if (!parsed.success) throw Error("Kein unterstützter kontrollierter Abrufbericht.");
@@ -155,6 +169,16 @@ export async function parseOrderReport(bytes: ArrayBuffer): Promise<OrderReport>
       || (network.failure !== null && validation !== null)
       || (network.state === "completed" && (execution.state !== "completed" || !validation || validation.contractProblems.length))
       || (network.state !== "blocked" && network.authorizationChecks.some(a => !a.permitted))) inconsistent();
+  } else if (raw.schema === "transfer-checkpoint-recovery-v1") {
+    const parsed = recovered.safeParse(raw);
+    if (!parsed.success) throw Error("Kein unterstützter wiederhergestellter Speicherpunkt.");
+    recovery = { ...parsed.data.recovery, reportPersistence: parsed.data.reportPersistence };
+    execution = parsed.data.executionTrace; validation = null;
+    if (recovery.completionRecorded !== (recovery.lastBoundary === "operation_closed")
+      || (recovery.tailState === "incomplete_tail_ignored") !== (recovery.ignoredTailBytes > 0)
+      || (recovery.state === "closed_record_observed") !== (recovery.completionRecorded && recovery.ignoredTailBytes === 0)
+      || (recovery.completionRecorded && execution.state === "running")
+      || (recovery.reportPersistence.state === "written") !== (recovery.reportPersistence.sha256 !== undefined)) inconsistent();
   } else if (raw.schema === "profiled-review-transfer-evidence-v1") {
     const parsed = sidecar.safeParse(raw);
     if (!parsed.success) throw Error("Kein unterstützter separater Übertragungsnachweis.");
@@ -224,7 +248,7 @@ export async function parseOrderReport(bytes: ArrayBuffer): Promise<OrderReport>
     }
   }
   return { kind: network ? "controlled" : "local", validation, trace: execution, collections,
-    controlled: network, traceHashChecked: execution !== null, fileSha256: await sha256Bytes(bytes) };
+    controlled: network, recovery, traceHashChecked: execution !== null, fileSha256: await sha256Bytes(bytes) };
 }
 
 export const outcomeLabels = { passed: "Regel erfüllt", error: "Fehler", undecidable: "Unentscheidbar", not_evaluated: "Nicht geprüft" } as const;
