@@ -113,6 +113,7 @@ test('original lookup keeps false, zero, null, empty and absent distinct with es
     assert.deepEqual(originalAtLocation(parsed, 'A_SalesOrderItem:/d/results/0/' + key), { state: 'present', value });
   assert.deepEqual(originalAtLocation(parsed, 'A_SalesOrderItem:/d/results/0/constructor'), { state: 'missing' });
   assert.deepEqual(originalAtLocation(parsed, 'Other:/d/results/0'), { state: 'unmapped' });
+  assert.deepEqual(originalAtLocation(parsed, 'constructor:/d/results/0'), { state: 'unmapped' });
 });
 test('unrecognized profile hash cannot inherit source addressing from a familiar profile name', async () => {
   const r = copy(regression()); r.profile.sha256 = 'a'.repeat(64);

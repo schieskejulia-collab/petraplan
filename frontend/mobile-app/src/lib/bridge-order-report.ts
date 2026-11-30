@@ -231,7 +231,8 @@ export const outcomeLabels = { passed: "Regel erfüllt", error: "Fehler", undeci
 
 export function originalAtLocation(report: OrderReport, location: string): { state: "present" | "missing" | "unmapped"; value?: unknown } {
   const split = location.indexOf(":");
-  const role = report.collections[location.slice(0, split)];
+  const collection = location.slice(0, split);
+  const role = Object.hasOwn(report.collections, collection) ? report.collections[collection] : undefined;
   const pointer = location.slice(split + 1);
   const snapshot = report.validation?.sourceSnapshot;
   if (split < 1 || !role || !pointer.startsWith("/") || /~(?![01])/.test(pointer) || !object(snapshot)) return { state: "unmapped" };
