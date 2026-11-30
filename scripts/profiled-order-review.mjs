@@ -1,13 +1,17 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { readFile, writeFile, open } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { performance } from "node:perf_hooks";
 import { createOrderValidator, parseReviewJson } from "../shared/order-validation/engine.mjs";
 import { syntheticOrderProfileV2 } from "../shared/order-validation/profiles.mjs";
+import { createTransferJournal, describeDeclaredRetrieval, TransferProcessingError } from "../shared/order-validation/transfer-journal.mjs";
 
 const sha = b => createHash("sha256").update(b).digest("hex");
-const decode = b => new TextDecoder("utf-8", { fatal: true }).decode(b);
+const safeCode = error => error instanceof TransferProcessingError ? error.code
+  : ["EEXIST", "ENOENT", "EACCES", "EPERM", "EIO"].includes(error?.code) ? error.code : "OPERATION_FAILED";
 async function main() {
-  const allowed = new Set(["--report", "--expected-report-sha", "--headers", "--items", "--scope", "--output"]);
+  const allowed = new Set(["--report", "--expected-report-sha", "--headers", "--items", "--scope", "--output", "--trace-output"]);
   const args = new Map();
   for (let i = 2; i < process.argv.length; i += 2) {
     const key = process.argv[i], value = process.argv[i + 1];
@@ -15,43 +19,110 @@ async function main() {
     args.set(key, value);
   }
   if (!args.has("--output")) throw Error("An --output path is required; existing files will not be overwritten.");
-  let headersJson, itemsJson, retrievalJson, archiveBasis = null;
-  const inputPaths = [];
-  if (args.has("--report")) {
-    if (["--headers", "--items", "--scope"].some(k => args.has(k))) throw Error("Choose --report or three original input files.");
-    const bytes = await readFile(args.get("--report"));
-    const hash = sha(bytes);
-    if (args.has("--expected-report-sha") && hash !== args.get("--expected-report-sha")) throw Error("Archived report hash mismatch.");
-    const archive = parseReviewJson(decode(bytes));
-    headersJson = JSON.stringify(archive.result?.sourceSnapshot?.headers?.payload, null, 2) + "\n";
-    itemsJson = JSON.stringify(archive.result?.sourceSnapshot?.items?.payload, null, 2) + "\n";
-    retrievalJson = JSON.stringify(archive.retrievalScopeProvidedToRunnerButNotConsumedByAdapter, null, 2) + "\n";
-    for (const [key, value] of [["SalesOrder", headersJson], ["SalesOrderItem", itemsJson], ["retrieval_scope", retrievalJson]]) {
-      if (archive.inputHashes?.[key] !== sha(value)) throw Error("Original bytes cannot be reconstructed from this archive: " + key + ". Supply the original input files.");
-    }
-    archiveBasis = { fileSha256: hash, expectedHashChecked: args.has("--expected-report-sha"),
-      originalInputHashesMatched: true, sourceAuthenticityProven: false };
-    inputPaths.push(resolve(args.get("--report")));
-  } else {
-    if (!["--headers", "--items", "--scope"].every(k => args.has(k)) || args.has("--expected-report-sha")) throw Error("Supply --headers, --items and --scope, or --report.");
-    const paths = ["--headers", "--items", "--scope"].map(k => args.get(k));
-    [headersJson, itemsJson, retrievalJson] = await Promise.all(paths.map(async p => decode(await readFile(p))));
-    inputPaths.push(...paths.map(p => resolve(p)));
-  }
+  const archived = args.has("--report");
+  if (archived && ["--headers", "--items", "--scope"].some(k => args.has(k))) throw Error("Choose --report or three original input files.");
+  if (!archived && (!["--headers", "--items", "--scope"].every(k => args.has(k)) || args.has("--expected-report-sha"))) throw Error("Supply --headers, --items and --scope, or --report.");
+  if (args.has("--expected-report-sha") && !/^[a-f0-9]{64}$/.test(args.get("--expected-report-sha"))) throw Error("Invalid expected report SHA-256.");
+  const inputSpecs = archived ? [{ id: "archive", path: args.get("--report"),
+    ...(args.has("--expected-report-sha") ? { expected: { sha256: args.get("--expected-report-sha"), reference: "cli.expected-report-sha" } } : {}) }]
+    : ["headers", "items", "scope"].map(id => ({ id: id === "scope" ? "retrieval" : id, path: args.get("--" + id) }));
   const output = resolve(args.get("--output"));
-  if (inputPaths.includes(output)) throw Error("Output must not replace an input.");
-  const validation = createOrderValidator([syntheticOrderProfileV2]).evaluate({
-    profileId: syntheticOrderProfileV2.id, service: syntheticOrderProfileV2.service,
-    headersJson, itemsJson, retrievalJson,
+  const traceOutput = resolve(args.get("--trace-output") ?? output + ".transfer.json");
+  if (output === traceOutput || inputSpecs.some(s => [output, traceOutput].includes(resolve(s.path)))) throw Error("Outputs must not replace inputs or each other.");
+
+  const journal = createTransferJournal({
+    sourceKind: "local_file", scope: "local_source_files_to_order_validation",
+    resources: inputSpecs.map(({ id, expected }) => ({ id, ...(expected ? { expected } : {}) })),
   });
-  const engineSource = await readFile(new URL("../shared/order-validation/engine.mjs", import.meta.url));
-  const report = {
-    reportType: "profiled-order-review-v1", completedAt: new Date().toISOString(),
-    proofScope: "test-only known regression; no blind, live, hosted or release acceptance",
-    engineSourceSha256: sha(engineSource), archiveBasis, validation,
-  };
-  await writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
-  console.log(JSON.stringify({ output, summary: validation.summary ?? null, contractProblems: validation.contractProblems }));
-  if (validation.contractProblems.length) process.exitCode = 2;
+  // Reserve before reading so failures can also leave a separate trace. Never overwrite.
+  const traceHandle = await open(traceOutput, "wx");
+  let trace, report, reportPersistence = { state: "not_written", rootCause: "unknown" };
+  try {
+    try {
+      const loaded = {};
+      for (const spec of inputSpecs) {
+        const receipt = await journal.receive(spec.id, signal => createReadStream(spec.path, { signal }));
+        if (receipt.state !== "accepted") throw Error("INPUT_RECEIPT_REJECTED");
+        loaded[spec.id] = await journal.process(receipt.attemptId, bytes => {
+          let raw, value;
+          try { raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); }
+          catch { throw new TransferProcessingError("INVALID_UTF8"); }
+          try { value = parseReviewJson(raw); }
+          catch { throw new TransferProcessingError("INVALID_JSON"); }
+          return { value: { raw, value, sha256: sha(bytes) },
+            ...(Array.isArray(value?.d?.results) ? { recordsObserved: value.d.results.length } : {}) };
+        });
+      }
+      let headersJson, itemsJson, retrievalJson, archiveBasis = null;
+      if (archived) {
+        const archive = loaded.archive.value;
+        [headersJson, itemsJson, retrievalJson] = await journal.step("archive_reconstruction", () => {
+          const reconstructed = [
+            JSON.stringify(archive.result?.sourceSnapshot?.headers?.payload, null, 2) + "\n",
+            JSON.stringify(archive.result?.sourceSnapshot?.items?.payload, null, 2) + "\n",
+            JSON.stringify(archive.retrievalScopeProvidedToRunnerButNotConsumedByAdapter, null, 2) + "\n",
+          ];
+          ["SalesOrder", "SalesOrderItem", "retrieval_scope"].forEach((key, i) => {
+            if (archive.inputHashes?.[key] !== sha(reconstructed[i])) throw new TransferProcessingError("SOURCE_HASH_MISMATCH");
+          });
+          return { state: "completed", value: reconstructed };
+        });
+        archiveBasis = { fileSha256: loaded.archive.sha256, expectedHashChecked: args.has("--expected-report-sha"),
+          originalInputHashesMatched: true, sourceAuthenticityProven: false };
+      } else {
+        headersJson = loaded.headers.raw; itemsJson = loaded.items.raw; retrievalJson = loaded.retrieval.raw;
+      }
+      const validation = await journal.step("order_validation", () => {
+        const value = createOrderValidator([syntheticOrderProfileV2]).evaluate({
+          profileId: syntheticOrderProfileV2.id, service: syntheticOrderProfileV2.service, headersJson, itemsJson, retrievalJson,
+        });
+        return { state: value.contractProblems.length ? "restricted" : "completed", value,
+          code: value.contractProblems.length ? "CONTRACT_REJECTED" : "VALIDATION_RETURNED" };
+      });
+      const engineSource = await journal.step("engine_identity", async () => ({
+        state: "completed", value: await readFile(new URL("../shared/order-validation/engine.mjs", import.meta.url)),
+      }));
+      trace = journal.finish();
+      report = {
+        reportType: "profiled-order-review-v1", completedAt: new Date().toISOString(),
+        proofScope: "test-only known regression; no blind, live, hosted or release acceptance",
+        engineSourceSha256: sha(engineSource), archiveBasis, validation,
+        executionTrace: trace, executionTraceSha256: sha(JSON.stringify(trace)),
+        processingMeaning: "resource processing = strict UTF-8 and JSON parse; order_validation = separate rule evaluation",
+        declaredUpstream: validation.sourceSnapshot ? describeDeclaredRetrieval(validation, [
+          { role: "headers", collection: syntheticOrderProfileV2.headers.collection },
+          { role: "items", collection: syntheticOrderProfileV2.items.collection },
+        ]) : null,
+      };
+      if (validation.contractProblems.length) process.exitCode = 2;
+    } catch (error) {
+      trace = trace ?? journal.finish("failed");
+      process.exitCode = 1;
+      console.error(JSON.stringify({ stage: "local_read_or_processing", code: safeCode(error), operationId: trace.operationId, rootCause: "unknown" }));
+    }
+    if (report) {
+      const startedAt = new Date().toISOString(), tick = performance.now();
+      const bytes = JSON.stringify(report, null, 2) + "\n";
+      try {
+        await writeFile(output, bytes, { flag: "wx" });
+        reportPersistence = { state: "written", startedAt, endedAt: new Date().toISOString(), durationMs: performance.now() - tick,
+          sha256: sha(bytes), acknowledgement: "filesystem_write_resolved", durableStorageProven: false };
+        console.log(JSON.stringify({ output, traceOutput, operationId: trace.operationId, summary: report.validation.summary ?? null, contractProblems: report.validation.contractProblems }));
+      } catch (error) {
+        process.exitCode = 1;
+        reportPersistence = { state: "write_failed", startedAt, endedAt: new Date().toISOString(), durationMs: performance.now() - tick, code: safeCode(error), rootCause: "unknown" };
+        console.error(JSON.stringify({ stage: "report_write", code: safeCode(error), operationId: trace.operationId, rootCause: "unknown" }));
+      }
+    }
+  } finally {
+    try {
+      await traceHandle.writeFile(JSON.stringify({
+        schema: "profiled-review-transfer-evidence-v1", processingMeaning: "strict_utf8_json_parse_then_separate_order_validation",
+        executionTrace: trace ?? journal.finish("failed"),
+        executionTraceSha256: sha(JSON.stringify(trace ?? journal.snapshot())), reportPersistence,
+        tracePersistenceIndependentlyVerified: false,
+      }, null, 2) + "\n");
+    } finally { await traceHandle.close(); }
+  }
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

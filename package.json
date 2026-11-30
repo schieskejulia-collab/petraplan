@@ -24,5 +24,8 @@
     "@types/node": "^22.0.0",
     "pg": "8.16.3",
     "typescript": "^5.9.3"
+  },
+  "imports": {
+    "#bridge/*": "./shared/order-validation/*"
   }
 }

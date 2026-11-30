@@ -229,6 +229,49 @@ export function createOrderValidator(profileRegistry) {
         if (!object(scope) || scope.service !== p.service || !Array.isArray(scope.assumptions)
           || !p.coverage.assumptions.every(s => scope.assumptions.includes(s)) || !Array.isArray(scope.requests)) return unknown("CAPTURE_ASSUMPTIONS_UNAVAILABLE");
         const requests = scope.requests.filter(r => object(r) && r.collection === p[role].collection);
+        if (scope.assemblies !== undefined) {
+          // Every aggregate is bound to original page bytes and actual capture entries.
+          const assembly = scope.assemblies?.[role];
+          if (!Array.isArray(assembly) || !assembly.length || assembly.length > 20
+            || own(payload.d, "__next") || typeof payload.d.__count !== "string" || !/^\d{1,12}$/.test(payload.d.__count))
+            return unknown("INVALID_PAGE_ASSEMBLY");
+          const allRows = [], seenUrls = new Set(), requestIds = [];
+          let previousNext = null;
+          for (let index = 0; index < assembly.length; index++) {
+            const part = assembly[index];
+            if (!object(part) || !text(part.requestId) || !text(part.payloadJson)) return unknown("INVALID_PAGE_ASSEMBLY");
+            const matches = requests.filter(r => r.id === part.requestId);
+            if (matches.length !== 1 || requestIds.includes(part.requestId)) return unknown("ASSEMBLY_REQUEST_MISMATCH");
+            const request = matches[0];
+            let page, url;
+            try { page = parseJson(part.payloadJson); url = new URL(request.url); } catch { return unknown("INVALID_ASSEMBLY_PAGE"); }
+            if (!object(page?.d) || !Array.isArray(page.d.results) || page.d.results.some(row => !object(row))
+              || request.httpStatus !== 200 || !text(request.storedIn) || request.bodySha256 !== sha(part.payloadJson)
+              || request.recordsReturned !== page.d.results.length || request["d.__count"] !== page.d.__count
+              || page.d.__count !== payload.d.__count || request["d.__next"] !== (page.d.__next ?? null))
+              return unknown("ASSEMBLY_PAGE_NOT_BOUND");
+            if (url.protocol !== "https:" || url.username || url.password || url.hash
+              || url.searchParams.has("$filter") || url.searchParams.has("$select")
+              || !url.pathname.includes("/" + p.service + "/") || !url.pathname.endsWith("/" + p[role].collection)
+              || seenUrls.has(url.href) || (index > 0 && request.url !== previousNext))
+              return unknown("ASSEMBLY_CHAIN_NOT_BOUND");
+            if (index === 0 && (url.searchParams.has("$skiptoken") || url.searchParams.has("$skip")))
+              return unknown("ASSEMBLY_INITIAL_PAGE_NOT_BOUND");
+            if (index > 0 && (url.origin !== new URL(requests.find(r => r.id === requestIds[0]).url).origin
+              || url.pathname !== new URL(requests.find(r => r.id === requestIds[0]).url).pathname))
+              return unknown("ASSEMBLY_ORIGIN_MISMATCH");
+            seenUrls.add(url.href); requestIds.push(part.requestId);
+            if (index < assembly.length - 1 && (!text(page.d.__next) || !page.d.results.length))
+              return unknown("ASSEMBLY_CONTINUATION_MISSING");
+            if (index === assembly.length - 1 && own(page.d, "__next")) return unknown("ASSEMBLY_NOT_FINISHED");
+            previousNext = page.d.__next ?? null;
+            allRows.push(...page.d.results);
+          }
+          if (requests.length !== requestIds.length || BigInt(payload.d.__count) !== BigInt(allRows.length)
+            || canonical(allRows) !== canonical(rows[role])) return unknown("ASSEMBLY_ROWS_OR_COUNT_MISMATCH");
+          return { state: "complete", reason: "PAGE_BYTES_AND_CHAIN_BOUND", requestIds,
+            conditionalOnDeclaredCapture: true, independentlyVerified: false };
+        }
         const pages = requests.filter(r => r.httpStatus === 200 && text(r.storedIn));
         if (pages.length !== 1) return unknown("MULTI_PAGE_OR_MISSING_CAPTURE_UNSUPPORTED");
         const page = pages[0], count = payload.d.__count;
