@@ -70,6 +70,26 @@ test('completed controlled transport can still contain business errors', async (
   assert.equal(parsed.controlled.state, 'completed'); assert.equal(reviewCounts(parsed.validation).errors, 4);
   assert.equal(parsed.validation.releaseAuthority, 'none');
 });
+test('network checkpoint metadata distinguishes memory-only and closed local logs without claiming independent durability', async () => {
+  for (const checkpoints of [{ mode: 'memory_only', state: 'disabled', durableStorageIndependentlyVerified: false },
+    { mode: 'scoped_local_metadata', state: 'closed', durableStorageIndependentlyVerified: false }]) {
+    const r = await controlled(); r.checkpoints = checkpoints;
+    const parsed = await parseOrderReport(bytes(r)); assert.deepEqual(parsed.controlled.checkpoints, checkpoints);
+  }
+});
+test('failed checkpoint persistence cannot accompany a completed financial report', async () => {
+  const r = await controlled(); r.checkpoints = { mode: 'scoped_local_metadata', state: 'failed', durableStorageIndependentlyVerified: false };
+  await assert.rejects(parseOrderReport(bytes(r)), /widersprüchlich/);
+  const blocked = await controlled(true); blocked.checkpoints = r.checkpoints;
+  assert.equal((await parseOrderReport(bytes(blocked))).validation, null);
+});
+test('checkpoint mode contradictions and claims of independently durable storage are rejected', async () => {
+  for (const checkpoints of [{ mode: 'memory_only', state: 'closed', durableStorageIndependentlyVerified: false },
+    { mode: 'scoped_local_metadata', state: 'disabled', durableStorageIndependentlyVerified: false },
+    { mode: 'scoped_local_metadata', state: 'closed', durableStorageIndependentlyVerified: true }]) {
+    const r = await controlled(); r.checkpoints = checkpoints; await assert.rejects(parseOrderReport(bytes(r)));
+  }
+});
 test('aborted controlled transfer retains prefix evidence without financial evaluation', async () => {
   const parsed = await parseOrderReport(bytes(await controlled(true)));
   assert.equal(parsed.validation, null); assert.equal(parsed.controlled.failure.code, 'SOURCE_IO');

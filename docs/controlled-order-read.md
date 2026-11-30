@@ -139,6 +139,12 @@ Deployment, sichere Aufbewahrung und projektbezogene Zugriffe zu prüfen.
 Dieser Weg ersetzt keine Mandantentrennung des restlichen Produkts. Bestehende
 globale Fallansichten werden dadurch nicht mandantenfähig.
 
+Optional kann der Linux-Testhost nun [geschützte lokale Speicherpunkte](controlled-read-checkpoints.md)
+bereitstellen. Ihre Ablage und Wiederherstellung sind an aktuellen Benutzer,
+Quellfreigabe und installierte Quell-/Profildefinition gebunden. Ohne explizite
+Konfiguration bleibt der Reader im Arbeitsspeicher. Automatische Fortsetzung,
+Hardware-/Backup-Nachweis und produktive Mandantentrennung entstehen dadurch nicht.
+
 Ein unabhängiger Penetrationstest und die Entscheidung über signierte oder
 extern verankerte Nachweise bleiben von Einsatz und Bedrohungsmodell abhängig.
 Es wird weder eigene Verschlüsselung noch eine zusätzliche KI-Risikoschicht
@@ -157,7 +163,7 @@ Der HTTP-Handler wird mit derselben Pipeline getestet; der dünne Vercel-Einstie
 wird separat typgeprüft. Das ist kein realer Supabase-Login oder ERP-Hosted-Test.
 
     npm test
-    npx tsc api/sources/order-review.ts --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext
+    npx tsc api/sources/order-review.ts api/sources/order-review-recovery.ts --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext
 
 Bestehende Dokumentquellen- und Transferjournaltests laufen weiter. Die alte
 Datei-CLI bleibt verfügbar; die App-Ansicht wird nicht verändert.
