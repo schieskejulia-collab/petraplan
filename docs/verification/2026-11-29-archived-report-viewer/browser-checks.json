@@ -1,0 +1,45 @@
+{
+  "checks": [
+    "reports route and empty-state heading",
+    "real archived run imported, 304 messages retained",
+    "archive is not a current release",
+    "all 18 header rows retained",
+    "duplicate header alternatives retained separately",
+    "order with wrong total stays not_comparable",
+    "original header amount displayed without numeric conversion",
+    "source-key grouping is visible and separate from confirmed relation",
+    "viewer does not invent the missing business finding",
+    "decimal filter retains both original issues",
+    "precise field pointer visible",
+    "JSON number stays a number in original-value view",
+    "orphan item findings remain visible without a matching header",
+    "first duplicate head shows 75.00",
+    "second duplicate head shows 85.00",
+    "390px mobile layout has no horizontal page overflow",
+    "download preserves exact original report bytes",
+    "computed file SHA-256 matches archive",
+    "failed replacement clears previously loaded report",
+    "analyst review rejected as adapter evidence",
+    "solution key rejected as adapter evidence",
+    "close removes report state",
+    "reload does not restore report from browser storage",
+    "report is not persisted in localStorage",
+    "no API calls or report uploads; only pre-existing static font requests attempted and blocked",
+    "no browser runtime errors"
+  ],
+  "count": 26,
+  "externalRequests": [
+    {
+      "method": "GET",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    },
+    {
+      "method": "GET",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    }
+  ],
+  "browserErrors": [],
+  "reportSha256": "4525a00f4cab9bfb6936e53989913d29dd211a20651fd55c474338a8fc9cdabf",
+  "viewport": "390x844",
+  "type": "production-build assets fulfilled from disk in browser; no live HTTP server or hosted acceptance"
+}
