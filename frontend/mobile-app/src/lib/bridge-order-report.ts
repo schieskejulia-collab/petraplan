@@ -94,6 +94,9 @@ const controlled = z.object({ reportType: z.literal("controlled-order-read-v1"),
   network: z.array(z.object({ resourceId: label, status: count.nullable(), observedFailure: label.nullable(),
     startedAt: timestamp, endedAt: timestamp.nullable(), durationMs: duration }).passthrough()).max(1000),
   limitations: z.array(label),
+  checkpoints: z.object({ mode: z.enum(["memory_only", "scoped_local_metadata"]),
+    state: z.enum(["disabled", "not_created", "open", "closed", "failed"]),
+    durableStorageIndependentlyVerified: z.literal(false) }).optional(),
 }).passthrough();
 
 export type DisplayAssessment = z.infer<typeof assessment>;
@@ -169,6 +172,8 @@ export async function parseOrderReport(bytes: ArrayBuffer): Promise<OrderReport>
       || (network.failure !== null && validation !== null)
       || (network.state === "completed" && (execution.state !== "completed" || !validation || validation.contractProblems.length))
       || (network.state !== "blocked" && network.authorizationChecks.some(a => !a.permitted))) inconsistent();
+    if (network.checkpoints && ((network.checkpoints.mode === "memory_only") !== (network.checkpoints.state === "disabled")
+      || (network.checkpoints.state === "failed" && (network.state !== "blocked" || validation !== null)))) inconsistent();
   } else if (raw.schema === "transfer-checkpoint-recovery-v1") {
     const parsed = recovered.safeParse(raw);
     if (!parsed.success) throw Error("Kein unterstützter wiederhergestellter Speicherpunkt.");

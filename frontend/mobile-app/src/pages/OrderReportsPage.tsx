@@ -127,6 +127,9 @@ export default function OrderReportsPage() {
             {validation && <div className="grid grid-cols-2 gap-3">{[["Fehler", counts.errors], ["Unentscheidbar", counts.undecidable], ["Nicht geprüft", counts.notEvaluated], ["Regel erfüllt", counts.passed]].map(([name, n]) => <div key={name} className="rounded-xl border p-3"><p className="text-2xl font-semibold">{n}</p><p className="text-xs">{name}</p></div>)}</div>}
             <p className="text-sm text-muted-foreground">Gezählt werden Regelbewertungen, nicht Dateien oder Aufträge. Ein abgeschlossener Empfang ist keine fachliche Freigabe.</p>
             {failure && <p className="text-sm">Beobachteter Abbruch: {failure.phase} · {failure.code}. Ursache unbekannt; Datenverlust nicht nachgewiesen.</p>}
+            {report.controlled && <p className="text-sm text-muted-foreground">{!report.controlled.checkpoints ? "Für diesen Abruf ist keine Speicherpunktablage ausgewiesen."
+              : report.controlled.checkpoints.mode === "memory_only" ? "Dieser Abruf hat seine Nachweise nur im Arbeitsspeicher des Servers erzeugt."
+              : `Lokale Speicherpunktablage: ${report.controlled.checkpoints.state === "closed" ? "Protokoll abgeschlossen" : report.controlled.checkpoints.state === "failed" ? "Speichern fehlgeschlagen" : "Abschluss nicht belegt"}. Die dauerhafte Aufbewahrung ist nicht unabhängig bestätigt.`}</p>}
             {validation?.contractProblems.map((p, i) => <p key={i} className="font-mono text-xs">{p.code}</p>)}
             {report.recovery && <>
               <p className="text-sm">Letzte protokollierte Grenze: {report.recovery.lastBoundary}. {report.recovery.verifiedRecords} vollständige Speicherpunkte gelesen.</p>

@@ -1,13 +1,15 @@
 import { before, after, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createServer, request, type Server } from 'node:https';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, readdir, chmod, symlink, rename, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, fork } from 'node:child_process';
+import { once } from 'node:events';
 import { createControlledOrderReader, type OrderReadSource, type OrderReadDependencies } from './controlledOrderRead.js';
-import { createOrderReadHandler } from './controlledOrderReadHttp.js';
+import { createOrderReadHandler, createOrderRecoveryHandler } from './controlledOrderReadHttp.js';
+import { createOrderCheckpointStore, type OrderCheckpointStore } from './orderCheckpointStore.js';
 import { openPinnedHttps } from './trustedSourceReader.js';
 import { syntheticOrderProfileV2 as profile } from '#bridge/profiles.mjs';
 import { createOrderValidator } from '#bridge/engine.mjs';
@@ -91,10 +93,12 @@ const dependencies = (trust = true, hostname = 'erp.example'): OrderReadDependen
 function reader(options: {
   source?: OrderReadSource; authorize?: (actor: string, sourceId: string) => Promise<boolean>;
   credential?: () => string | undefined; dependencies?: OrderReadDependencies;
+  checkpointStore?: OrderCheckpointStore;
 } = {}) {
   return createControlledOrderReader({
     profiles: [profile], sources: [options.source ?? source],
     authorize: options.authorize ?? (async () => true), credential: options.credential ?? (() => token),
+    checkpointStore: options.checkpointStore,
   }, options.dependencies ?? dependencies());
 }
 const run = () => reader().run({ sourceId: source.id }, 'reviewer');
@@ -352,4 +356,194 @@ test('HTTP entry withholds even the partial trace when permission is revoked dur
   assert.equal(res.statusCode, 403);
   assert.deepEqual(Object.keys(res.body), ['error']);
   assert.equal(JSON.stringify(res.body).includes('executionTrace'), false);
+});
+
+test('actual HTTPS pages produce scoped checkpoints that a fresh reader can recover without rule results', async () => {
+  const root = await mkdtemp(join(directory, 'checkpoints-')), store = createOrderCheckpointStore(root);
+  const report = await reader({ checkpointStore: store }).run({ sourceId: source.id }, 'reviewer');
+  assert.equal(report.state, 'completed', JSON.stringify(report.failure)); assert.equal(report.checkpoints.state, 'closed');
+  const fresh = reader({ checkpointStore: createOrderCheckpointStore(root) });
+  const listing = await fresh.listCheckpoints({ sourceId: source.id }, 'reviewer');
+  assert.deepEqual(listing.operations, [report.executionTrace.operationId]); assert.equal(listing.truncated, false);
+  const recovered = await fresh.recover({ sourceId: source.id, operationId: listing.operations[0] }, 'reviewer');
+  assert.equal(recovered.recovery.state, 'closed_record_observed'); assert.equal(recovered.validation, null);
+  assert.equal(recovered.executionTrace.summary?.processedResources, 4); assert.equal(recovered.recovery.automaticResumeAllowed, false);
+  const encoded = JSON.stringify(recovered);
+  for (const secret of [token, source.origin, 'snapshot-v1', 'TotalNetAmount', root]) assert.equal(encoded.includes(secret), false);
+  assert.equal(observed.length, 4); // Listing/recovery never performs another source GET.
+});
+
+test('checkpoint scopes separate two granted actors, two sources and changed source/profile contracts', async () => {
+  const root = await mkdtemp(join(directory, 'isolated-')), store = createOrderCheckpointStore(root);
+  const shared = { ...source, allowedActors: ['reviewer', 'other-user'] }, other = { ...shared, id: 'other-orders' };
+  const configured = (p = profile, first = shared) => createControlledOrderReader({ profiles: [p], sources: [first, other],
+    authorize: async () => true, credential: () => token, checkpointStore: store }, dependencies());
+  const r = configured(), result = await r.run({ sourceId: source.id }, 'reviewer');
+  const operationId = result.executionTrace.operationId;
+  assert.deepEqual((await r.listCheckpoints({ sourceId: source.id }, 'other-user')).operations, []);
+  await assert.rejects(r.recover({ sourceId: source.id, operationId }, 'other-user'));
+  assert.deepEqual((await r.listCheckpoints({ sourceId: other.id }, 'reviewer')).operations, []);
+  await assert.rejects(r.recover({ sourceId: other.id, operationId }, 'reviewer'));
+  await assert.rejects(configured(profile, { ...shared, snapshotContractReference: 'changed-contract' }).recover({ sourceId: source.id, operationId }, 'reviewer'));
+  await assert.rejects(configured({ ...profile, version: '2.0.1' }).recover({ sourceId: source.id, operationId }, 'reviewer'));
+  assert.equal(observed.length, 4);
+});
+test('checkpoint listings stop at a bounded number of directory entries and report truncation', async () => {
+  const root = await mkdtemp(join(directory, 'listing-limit-')), r = reader({ checkpointStore: createOrderCheckpointStore(root) });
+  await r.run({ sourceId: source.id }, 'reviewer'); const [scope] = await readdir(root);
+  for (let i = 0; i < 101; i++) await writeFile(join(root, scope, randomUUID() + '.ndjson'), '', { flag: 'wx', mode: 0o600 });
+  const list = await r.listCheckpoints({ sourceId: source.id }, 'reviewer');
+  assert.equal(list.truncated, true); assert.equal(list.operations.length, 100);
+  assert.equal(JSON.stringify(list).includes(root), false);
+});
+
+test('artifact access checks a live role and the source grant before any storage operation', async () => {
+  let accesses = 0;
+  const forbidden: OrderCheckpointStore = {
+    create: async () => { accesses++; throw Error('must not be used'); },
+    recover: async () => { accesses++; throw Error('must not be used'); },
+    list: async () => { accesses++; throw Error('must not be used'); },
+  };
+  for (const options of [{ authorize: async () => false }, {}]) {
+    const r = reader({ ...options, checkpointStore: forbidden });
+    const actor = options.authorize ? 'reviewer' : 'ungranted';
+    await assert.rejects(r.listCheckpoints({ sourceId: source.id }, actor), /READ_NOT_AUTHORIZED/);
+    await assert.rejects(r.recover({ sourceId: source.id, operationId: '12345678-1234-4234-8234-123456789abc' }, actor), /READ_NOT_AUTHORIZED/);
+  }
+  assert.equal(accesses, 0); assert.equal(observed.length, 0);
+});
+
+test('revocation while reading either an artifact or its listing prevents delivery', async () => {
+  const root = await mkdtemp(join(directory, 'revoke-')), store = createOrderCheckpointStore(root);
+  const run = await reader({ checkpointStore: store }).run({ sourceId: source.id }, 'reviewer');
+  let allowed = true;
+  const changing: OrderCheckpointStore = { ...store,
+    list: async scope => { const list = await store.list(scope); allowed = false; return list; },
+    recover: async (scope, id) => { const report = await store.recover(scope, id); allowed = false; return report; },
+  };
+  const r = reader({ checkpointStore: changing, authorize: async () => allowed });
+  await assert.rejects(r.listCheckpoints({ sourceId: source.id }, 'reviewer'), /READ_NOT_AUTHORIZED/);
+  allowed = true;
+  await assert.rejects(r.recover({ sourceId: source.id, operationId: run.executionTrace.operationId }, 'reviewer'), /READ_NOT_AUTHORIZED/);
+});
+
+test('invalid paths, extra grants or malformed operation IDs never become storage paths', async () => {
+  const root = await mkdtemp(join(directory, 'paths-')), r = reader({ checkpointStore: createOrderCheckpointStore(root) });
+  for (const request of [{ sourceId: source.id, operationId: '../../outside' }, { sourceId: source.id, operationId: 'x', actor: 'reviewer' },
+    { sourceId: source.id, operationId: '12345678-1234-4234-8234-123456789abc', path: '/tmp/arbitrary' }])
+    await assert.rejects(r.recover(request, 'reviewer'), /INVALID_RECOVERY_REQUEST/);
+  assert.deepEqual(await readdir(root), []); assert.equal(observed.length, 0);
+});
+
+test('configured storage failures block the first HTTPS request instead of silently falling back to memory', async () => {
+  const root = await mkdtemp(join(directory, 'bad-root-')); await chmod(root, 0o755);
+  const result = await reader({ checkpointStore: createOrderCheckpointStore(root) }).run({ sourceId: source.id }, 'reviewer');
+  assert.equal(result.failure?.code, 'CHECKPOINT_STORAGE_UNAVAILABLE'); assert.equal(result.checkpoints.state, 'failed');
+  assert.equal(result.validation, null); assert.equal(observed.length, 0);
+  await chmod(root, 0o700);
+  const link = join(directory, 'root-link'); await symlink(root, link);
+  const linked = await reader({ checkpointStore: createOrderCheckpointStore(link) }).run({ sourceId: source.id }, 'reviewer');
+  assert.equal(linked.state, 'blocked'); assert.equal(observed.length, 0);
+});
+test('delayed checkpoint creation cannot start a late HTTPS request or turn a transfer deadline into a false role denial', async () => {
+  const root = await mkdtemp(join(directory, 'storage-deadline-')), real = createOrderCheckpointStore(root);
+  const slow: OrderCheckpointStore = { ...real, create: async (scope, trace) => {
+    const writer = await real.create(scope, trace); await new Promise(resolve => setTimeout(resolve, 40)); return writer;
+  } };
+  const result = await reader({ source: { ...source, maxDurationMs: 10 }, checkpointStore: slow }).run({ sourceId: source.id }, 'reviewer');
+  assert.equal(result.failure?.code, 'OPERATION_TIMEOUT'); assert.equal(result.validation, null); assert.equal(observed.length, 0);
+});
+
+test('scope-directory symlinks cannot redirect listing or recovery into another directory', async () => {
+  const root = await mkdtemp(join(directory, 'scope-links-')), store = createOrderCheckpointStore(root);
+  const r = reader({ checkpointStore: store }), report = await r.run({ sourceId: source.id }, 'reviewer');
+  const [scope] = await readdir(root); await rename(join(root, scope), join(root, scope + '.saved'));
+  await symlink(join(root, scope + '.saved'), join(root, scope));
+  await assert.rejects(r.listCheckpoints({ sourceId: source.id }, 'reviewer'));
+  await assert.rejects(r.recover({ sourceId: source.id, operationId: report.executionTrace.operationId }, 'reviewer'));
+});
+
+test('checkpoint failure after receiving bytes blocks validation and keeps the failure distinct', async () => {
+  const root = await mkdtemp(join(directory, 'write-error-')), real = createOrderCheckpointStore(root);
+  const failing: OrderCheckpointStore = { ...real, create: async (scope, trace) => {
+    const writer = await real.create(scope, trace);
+    return { ...writer, append: async (boundary, current, report) => {
+      if (boundary === 'processing_finished') throw Error('injected storage failure');
+      return writer.append(boundary, current, report);
+    } };
+  } };
+  const result = await reader({ checkpointStore: failing }).run({ sourceId: source.id }, 'reviewer');
+  assert.equal(result.state, 'blocked'); assert.equal(result.failure?.code, 'CHECKPOINT_WRITE_FAILED');
+  assert.equal(result.checkpoints.state, 'failed'); assert.equal(result.validation, null); assert.equal(observed.length, 1);
+});
+
+test('revocation during checkpoint close is caught again before returning source values', async () => {
+  const root = await mkdtemp(join(directory, 'closing-revoke-')), real = createOrderCheckpointStore(root);
+  let allowed = true;
+  const revoking: OrderCheckpointStore = { ...real, create: async (scope, trace) => {
+    const writer = await real.create(scope, trace);
+    return { ...writer, close: async () => { await writer.close(); allowed = false; } };
+  } };
+  const auth = async () => ({ user: { id: 'reviewer' }, role: { active: true, can_review: allowed } });
+  const h = createOrderReadHandler(auth, () => ({ ...environment(), PETRAPLAN_ORDER_CHECKPOINT_ROOT: root }),
+    opts => createControlledOrderReader({ ...opts, checkpointStore: revoking }, dependencies()));
+  const res = response(); await h({ method: 'POST', body: { sourceId: source.id } }, res);
+  assert.equal(res.statusCode, 403); assert.deepEqual(Object.keys(res.body), ['error']); assert.equal(observed.length, 4);
+});
+
+test('HTTP recovery is off by default, accepts identifiers only and shares the authenticated read policy', async () => {
+  const root = await mkdtemp(join(directory, 'http-recovery-'));
+  const env = () => ({ ...environment(), PETRAPLAN_ORDER_CHECKPOINT_ROOT: root });
+  const auth = async () => ({ user: { id: 'reviewer' }, role: { active: true, can_review: true } });
+  const factory = (opts: Parameters<typeof createControlledOrderReader>[0]) => createControlledOrderReader(opts, dependencies());
+  const runHandler = createOrderReadHandler(auth, env, factory), runRes = response();
+  await runHandler({ method: 'POST', body: { sourceId: source.id } }, runRes); assert.equal(runRes.statusCode, 200);
+  const operationId = runRes.body.executionTrace.operationId;
+  const disabled = createOrderRecoveryHandler(auth, environment, factory), no = response();
+  await disabled({ method: 'POST', body: { sourceId: source.id } }, no); assert.equal(no.statusCode, 404);
+  const h = createOrderRecoveryHandler(auth, env, factory), list = response(), detail = response();
+  await h({ method: 'POST', body: { sourceId: source.id } }, list); assert.deepEqual(list.body.operations, [operationId]);
+  await h({ method: 'POST', body: { sourceId: source.id, operationId } }, detail);
+  assert.equal(detail.statusCode, 200); assert.equal(detail.body.validation, null); assert.equal(detail.headers['Cache-Control'], 'no-store');
+  for (const body of [{ sourceId: source.id, path: root }, { sourceId: source.id, operationId: '../x' }]) {
+    const invalid = response(); await h({ method: 'POST', body }, invalid); assert.equal(invalid.statusCode, 400);
+  }
+  const ungranted = createOrderRecoveryHandler(async () => ({ user: { id: 'other-user' }, role: { can_review: true } }), env, factory), denied = response();
+  await ungranted({ method: 'POST', body: { sourceId: source.id, operationId } }, denied);
+  assert.equal(denied.statusCode, 403); assert.deepEqual(Object.keys(denied.body), ['error']); assert.equal(observed.length, 4);
+});
+test('a source-grant change during recovery is rechecked even when the user keeps can_review', async () => {
+  const root = await mkdtemp(join(directory, 'source-grant-revoke-')), real = createOrderCheckpointStore(root);
+  const result = await reader({ checkpointStore: real }).run({ sourceId: source.id }, 'reviewer');
+  let sourceDefinitions = JSON.stringify([source]);
+  const env = () => ({ ...environment(), PETRAPLAN_ORDER_CHECKPOINT_ROOT: root, PETRAPLAN_ORDER_TEST_SOURCES: sourceDefinitions });
+  const auth = async () => ({ user: { id: 'reviewer' }, role: { can_review: true } });
+  const store: OrderCheckpointStore = { ...real, recover: async (scope, id) => {
+    const recovered = await real.recover(scope, id);
+    sourceDefinitions = JSON.stringify([{ ...source, allowedActors: ['other-user'] }]); return recovered;
+  } };
+  const h = createOrderRecoveryHandler(auth, env, opts => createControlledOrderReader({ ...opts, checkpointStore: store }, dependencies()));
+  const res = response(); await h({ method: 'POST', body: { sourceId: source.id, operationId: result.executionTrace.operationId } }, res);
+  assert.equal(res.statusCode, 403); assert.deepEqual(Object.keys(res.body), ['error']);
+});
+
+test('real SIGKILL during an HTTPS response leaves only a scoped metadata checkpoint recoverable by a new reader', async () => {
+  const root = await mkdtemp(join(directory, 'https-crash-'));
+  const child = fork(new URL('./orderCheckpointCrashWorker.fixture.js', import.meta.url), [String(port), join(directory, 'cert.pem'), root], { silent: true });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    child.send({ source, token });
+    const event = await Promise.race([once(child, 'message'), once(child, 'exit').then(() => { throw Error('worker exited before checkpoint'); }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Error('worker checkpoint timeout')), 10000); })]);
+    if (timer) clearTimeout(timer);
+    const operationId = event[0].operationId;
+    const exit = once(child, 'exit'); child.kill('SIGKILL'); const [, signal] = await exit; assert.equal(signal, 'SIGKILL');
+    const fresh = reader({ checkpointStore: createOrderCheckpointStore(root) });
+    const recovered = await fresh.recover({ sourceId: source.id, operationId }, 'reviewer');
+    assert.equal(recovered.recovery.lastBoundary, 'receive_progress'); assert.equal(recovered.recovery.completionRecorded, false);
+    assert.equal(recovered.executionTrace.resources[0].attempts[0].receiveState, 'running');
+    assert.ok(recovered.executionTrace.resources[0].attempts[0].bytesRetained > 0);
+    assert.equal(recovered.validation, null); assert.equal(recovered.recovery.automaticResumeAllowed, false);
+    assert.equal(JSON.stringify(recovered).includes(token), false); assert.equal(observed.length, 1);
+  } finally { if (timer) clearTimeout(timer); if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); }
 });

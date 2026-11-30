@@ -1,6 +1,6 @@
 # Lokale Speicherpunkte und lesende Wiederherstellung
 
-Der lokale profilgebundene Prüflauf schreibt zusätzlich zu Bericht und finalem Transfernachweis jetzt ein eigenes Speicherpunktprotokoll. Es wird während des Laufs geschrieben. Der kontrollierte HTTPS-Reader verwendet weiterhin sein In-Memory-Journal; diese Änderung aktiviert dort keinen dauerhaften Speicher.
+Der lokale profilgebundene Prüflauf schreibt zusätzlich zu Bericht und finalem Transfernachweis ein eigenes Speicherpunktprotokoll während des Laufs. Der kontrollierte HTTPS-Reader kann inzwischen separat konfigurierte, [geschützte lokale Speicherpunkte](controlled-read-checkpoints.md) nutzen. Standardmäßig bleibt dieser Netzwerkweg im Arbeitsspeicher; es wird kein Speicher aktiviert.
 
 ## Verwendung
 
@@ -51,4 +51,4 @@ Ein neuer Prüflauf benötigt eine neue Vorgangs-ID, neue Ausgabedateien und neu
 
 Tests verwenden echte Dateien und Unterprozesse. Deterministisch bestätigte Speicherpunkte werden vor SIGKILL abgewartet; getestet werden Abbruch während des Empfangs, während Verarbeitung und vor bestätigtem Berichtsschreiben. Die Wiederherstellung läuft anschließend in einem anderen Prozess und ihr Ergebnis wird vom mobilen Parser gelesen. Hinzu kommen unvollständige letzte Zeilen, beschädigte vollständige Zeilen, doppelte JSON-Felder, vertauschte Sequenzen, fremde Vorgänge, Dateilimits, Pfad-/Symlinkkollisionen, parallele Speicheranforderungen und ein fehlgeschlagener Sync. Ein tatsächlicher CLI-Lauf bindet den protokollierten Berichtshash an die Ausgabebytes. Keine Originale A/B oder Kundendaten werden veröffentlicht.
 
-Lokale Validierung dieser Änderung: 306 mobile Node-Tests bestanden, 0 Fehler, 0 ausgelassen; davon 19 neue Gegenproben. Mobile TypeScript-Prüfung und Produktionsbuild bestanden. Die neue Speicherpunktansicht hat noch keine visuelle Browser-/Handyabnahme. Ein Hardware-Stromausfall, der kontrollierte Netzwerkweg mit dauerhafter Ablage und automatische Fortsetzung sind weiterhin offene Abnahmen bzw. Implementierungen.
+Lokale Validierung dieser Änderung: 306 mobile Node-Tests bestanden, 0 Fehler, 0 ausgelassen; davon 19 neue Gegenproben. Mobile TypeScript-Prüfung und Produktionsbuild bestanden. Die neue Speicherpunktansicht hat noch keine visuelle Browser-/Handyabnahme. Ein Hardware-Stromausfall, die Abnahme einer beständigen Ablage im tatsächlichen Serverbetrieb und automatische Fortsetzung sind weiterhin offen.
