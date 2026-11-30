@@ -8,6 +8,8 @@ Ein lesbares Feld ist noch keine belegte Bedeutung. Eine erfolgreiche Übertragu
 
 **[Arbeitsproben und PDFs ansehen](https://entknotungs-check.schieskejulia.chatgpt.site/#arbeitsproben)** · [Dokumentation im Integrationszweig](https://github.com/schieskejulia-collab/petraplan/tree/integration/truth-chain-52-53-54/docs)
 
+**Kontakt zu Julia Schieske:** [Website und Kontakt](https://entknotungs-check.schieskejulia.chatgpt.site/#kontakt) · [LinkedIn](https://de.linkedin.com/in/julia-schieske-9a6720402)
+
 ## Ein konkreter Fall
 
 Ein öffentliches Rechnungsmuster zeigt **963,12 EUR im PDF und 963,11 EUR in der eingebetteten XML**. Die Untersuchung führt den Cent-Unterschied auf zwei nachvollziehbare Rundungsgruppierungen zurück. Die Erklärung korrigiert keinen Originalbetrag und erteilt keine Freigabe: Im geprüften PDF-/XML-Weg bleibt der Konflikt gesperrt.
@@ -90,7 +92,13 @@ Ich bin **Julia Schieske**, ausgebildete Sozialassistentin. Mein Weg in die Tech
 
 Mila und die frühe Legacy-Brückenidee gehören zur Entstehungsgeschichte dieses Repositorys. Der heutige Schwerpunkt von PetraPlan ist die nachvollziehbare Prüfung von Datenwegen und Entscheidungen.
 
-[Arbeitsproben und Kontakt](https://entknotungs-check.schieskejulia.chatgpt.site/#arbeitsproben)
+## Kontakt
+
+Für Fragen zu PetraPlan, Projektanfragen oder eine berufliche Zusammenarbeit erreichst du mich hier:
+
+- **Website und Kontakt:** [Julia Schieske – System- und Datenflussanalyse](https://entknotungs-check.schieskejulia.chatgpt.site/#kontakt)
+- **LinkedIn:** [Julia Schieske](https://de.linkedin.com/in/julia-schieske-9a6720402)
+- **Arbeitsproben:** [PDFs und Prüfbelege](https://entknotungs-check.schieskejulia.chatgpt.site/#arbeitsproben)
 
 > Jede Schicht darf nur das behaupten, wofür sie selbst Evidence besitzt.
 
