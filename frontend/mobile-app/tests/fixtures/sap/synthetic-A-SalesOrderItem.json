@@ -1,0 +1,596 @@
+{
+  "d": {
+    "results": [
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000001',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000001',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000001",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-001",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-001",
+        "RequestedQuantity": "10.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "4.50",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "45.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000001',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000001',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000001",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-002",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-002",
+        "RequestedQuantity": "2.500",
+        "RequestedQuantityUnit": "KG",
+        "NetPriceAmount": "12.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "KG",
+        "NetAmount": "30.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S2"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000001',SalesOrderItem='000030')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000001',SalesOrderItem='000030')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000001",
+        "SalesOrderItem": "000030",
+        "Material": "SYN-MAT-003",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-003",
+        "RequestedQuantity": "6.000",
+        "RequestedQuantityUnit": "M",
+        "NetPriceAmount": "3.25",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "M",
+        "NetAmount": "19.50",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S2"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000002',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000002',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000002",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-004",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-004",
+        "RequestedQuantity": "250.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "12.00",
+        "NetPriceQuantity": "100",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "30.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000002',SalesOrderItem='000050')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000002',SalesOrderItem='000050')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000002",
+        "SalesOrderItem": "000050",
+        "Material": "SYN-MAT-005",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-005",
+        "RequestedQuantity": "40.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "8.50",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "340.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000003',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000003',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000003",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-006",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-006",
+        "RequestedQuantity": "5.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "20.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "100.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000003',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000003',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000003",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-007",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-007",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "50.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "50.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000004',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000004',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000004",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-008",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-008",
+        "RequestedQuantity": "3.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "9.99",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "30.97",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000004',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000004',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000004",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-009",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-009",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "15.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "30.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000005',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000005',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000005",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-010",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-010",
+        "RequestedQuantity": "4.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "10.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "40.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000005',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000005',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000005",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-011",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-011",
+        "RequestedQuantity": "3.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "20.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "60.00",
+        "TransactionCurrency": "USD",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000006',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000006',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000006",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-012",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-012",
+        "RequestedQuantity": "1,5",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "10.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "15.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000006',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000006',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000006",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-013",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-013",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "19.99",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": 19.99,
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000007',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000007',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000007",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-014",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-014",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "7.50",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "15.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000007',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000007',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000007",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-015",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-015",
+        "RequestedQuantity": "4.000",
+        "NetPriceAmount": "5.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "20.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000008',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000008',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000008",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-016",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-016",
+        "RequestedQuantity": "8.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "2.50",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "20.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000008',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000008',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000008",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-017",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-017",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "30.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "30.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000008',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000008',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000008",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-017",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-017",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "30.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "30.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000009',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000009',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000009",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-018",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-018",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "11.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "22.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000009',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000009',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000009",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-019",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-019",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "40.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "40.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000009',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000009',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000009",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-019",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-019",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "40.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "80.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000010',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000010',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000010",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-021",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-021",
+        "RequestedQuantity": "5.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "9.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "45.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000010',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000010',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000010",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-022",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-022",
+        "RequestedQuantity": "3.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "10.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "30.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000012',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000012',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000012",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-023",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-023",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "5.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "5.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000012',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000012',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000012",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-024",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-024",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "L",
+        "NetPriceAmount": "3.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "L",
+        "NetAmount": "6.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000013',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000013',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000013",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-025",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-025",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "KG",
+        "NetPriceAmount": "1.50",
+        "NetPriceQuantity": "1000",
+        "NetPriceQuantityUnit": "G",
+        "NetAmount": "3.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000013',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000013',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000013",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-026",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-026",
+        "RequestedQuantity": "3.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "4.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "12.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000014',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000014',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000014",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-027",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-027",
+        "RequestedQuantity": "7.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "1.00",
+        "NetPriceQuantity": "3",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "2.33",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000015',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000015',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000015",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-028",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-028",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "25.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "50.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S3"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000015',SalesOrderItem='000020')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000015',SalesOrderItem='000020')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000015",
+        "SalesOrderItem": "000020",
+        "Material": "SYN-MAT-029",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-029",
+        "RequestedQuantity": "1.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "-10.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "-10.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S3"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000016',SalesOrderItem='000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem(SalesOrder='9000000016',SalesOrderItem='000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrderItem"
+        },
+        "SalesOrder": "9000000016",
+        "SalesOrderItem": "000010",
+        "Material": "SYN-MAT-030",
+        "SalesOrderItemText": "Synthetic item SYN-MAT-030",
+        "RequestedQuantity": "2.000",
+        "RequestedQuantityUnit": "PC",
+        "NetPriceAmount": "6.00",
+        "NetPriceQuantity": "1",
+        "NetPriceQuantityUnit": "PC",
+        "NetAmount": "12.00",
+        "TransactionCurrency": "EUR",
+        "SDProcessStatus": "S1"
+      }
+    ],
+    "__count": "36",
+    "__next": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrderItem?$skiptoken=31"
+  }
+}
