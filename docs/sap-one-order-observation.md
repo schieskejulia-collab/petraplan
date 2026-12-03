@@ -93,3 +93,34 @@ Freigabegrenzen, eine nicht übertragbare alte Atomizitätsannahme, Folgeseiten,
 falschen Auftrag, doppelte Positionsschlüssel und Metadatenänderung vor dem
 ersten Auftragsrequest. Alle lokalen Antworten sind konstruiert. Ein echter
 Lauf ist separat mit Commit, Job, Artefakt und privaten Originalen festzuhalten.
+
+## Beobachteter erster Lauf
+
+Der [gezielte Sandbox-Lauf](https://github.com/schieskejulia-collab/petraplan/actions/runs/47201186600)
+auf Code-Commit `2444e7009726a6b0f6e4e9f80cb802e256d4801b` war erfolgreich.
+Es gab genau zwei erfolgreiche HTTP-Antworten: Metadaten und Einzelauftrag mit
+eingebetteten Positionen. Beobachtet wurden ein Kopf und eine Position. Die
+geprüfte Metadatenfassung passte; Strukturprüfung und Originalerhaltung bestanden.
+Es wurden keine weitere Aufträge oder Preisbedingungen gelesen.
+
+Der [öffentliche Befund](evidence/sap-one-order-observation-2026-12-03.json) enthält
+keine Mengen, Beträge, Kundendaten oder Zusatzfeldwerte. Der vollständige private
+Beleg und Ergebnisbericht sind gesichert. Nach der privaten Entschlüsselung wurden
+Artefakthash, Empfängerbindung, GCM-Authentisierung, Gesamtpakethash, der separat
+veröffentlichte öffentliche Leserschlüsselfingerprint, Signatur und Antwort-Hashes
+nachgeprüft. Auftrag/Elternschlüssel und die unveränderten Originalwerte der Position
+wurden ebenfalls nachgeprüft. Das ist eine historische Gegenprüfung desselben
+Belegpakets, keine neue frische Grant-Erteilung oder unabhängige Blindabnahme.
+
+Vier Adaptermeldungen bleiben: einmal `SEMANTIC_MAPPING_UNCONFIRMED`, zweimal
+`FIELD_ABSENT_FROM_CATALOGUE` und einmal `SNAPSHOT_CONSISTENCY_UNPROVEN`.
+Sie sind keine vier nachgewiesenen Geschäftsfehler. Zwei Zusatzfeldbeobachtungen
+bleiben mit Originalwerten erhalten. Die Freigabegrenzen gelten unverändert:
+`retrieval_closed`, `not_comparable`, `UNRESOLVED`, `none`, `forbidden`.
+
+Der Abruf hat keinen unabhängigen Sollbestand oder eine physische Liefermenge
+bewiesen. Das beobachtete Fehlen eines Folgelinks unter dem konfigurierten
+OData-Vertrag ist kein Nachweis unsichtbarer Datensätze im gesamten Backend.
+Die offene Datenstandregel wird nicht aus der einen Antwort oder einem Kopf-ETag
+erfunden. Der nächste fachliche Schritt sind gesonderte Konditionsbelege für die
+beobachtete Position und die ausdrückliche Prüfung der Preisregeln.
