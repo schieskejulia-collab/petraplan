@@ -151,6 +151,39 @@ vollständige Rohantwort in einem privaten Belegspeicher gesichert werden.
 Ein erfolgreicher Metadaten-Prüflauf ersetzt weder diese Archivierung noch
 Dienstprofil, Datenstandbindung, Leserschlüssel oder einen echten Auftragsabruf.
 
+## Beobachteter erster authentifizierter Lauf
+
+Der [Metadatenlauf 47176139381](https://github.com/schieskejulia-collab/petraplan/actions/runs/47176139381)
+auf Code-Commit `484ac1d1d078f0b73a1c79a91acd8365d289b8a8` wurde erfolgreich
+abgeschlossen. Empfang: 03.12.2026, 18:38:57 UTC, HTTP 200.
+Der [erlaubte Berichts-Auszug](evidence/sap-sandbox-metadata-preflight-2026-12-03.json)
+bindet den Befund an Lauf, Job und Commit; er ist keine Kopie der Rohmetadaten.
+
+- Beobachtete Metadaten-SHA-256: `8806ce73bb22dfa48b305a122fc305bb5d16098723278e61be085278046ddf2d`.
+- Die Bytes unterscheiden sich vom bisherigen Katalog. Bei den ausgewählten
+  bekannten Kopf-/Positionseigenschaften wurden in Typ, Nullable und den
+  ausgegebenen Längen-/Dezimalattributen keine Unterschiede festgestellt.
+  Das ersetzt keinen vollständigen Strukturvergleich und erklärt die Byteabweichung nicht.
+- Die Metadaten deklarieren `A_SalesOrderType.to_Item` mit Ziel
+  `A_SalesOrderItemType` und dessen `to_PricingElement` mit Ziel
+  `A_SalesOrderItemPrElementType`. Das beschreibt die Navigation, belegt aber
+  noch keinen erfolgreichen Konditions-Datenabruf.
+- Der Konditionstyp besitzt die vier Schlüssel Auftrag, Position,
+  `PricingProcedureStep`, `PricingProcedureCounter`. Beobachtet wurden u.a.
+  Konditionsart, Berechnungsart, Basis, Satz, Betrag, Inaktivitätsgrund und
+  Statistikkennzeichen. Daraus werden noch keine Geschäftsregeln abgeleitet.
+- `NetPriceAmount`, `NetPriceQuantity` und `NetPriceQuantityUnit` sind im
+  beobachteten Positionstyp nicht deklariert. Der synthetische einfache
+  Preisvertrag wird deshalb nicht auf diese Live-Quelle übertragen.
+- `ConditionRateValue` und `ConditionBaseValue` deklarieren neun,
+  `ConditionAmount` drei Nachkommastellen. Die Metadaten rechtfertigen keine
+  pauschale Rundung auf zwei Nachkommastellen.
+
+Der Zugang funktioniert damit für diesen einen Metadaten-GET. Der Schlüsselwert
+war nur im Runner verfügbar und wurde von uns nicht ausgelesen. Ein kompletter
+privater Metadatenbeleg, das akzeptierte Dienstprofil und ein gezielter echter
+Auftragsabruf bleiben offen. Es wurde kein Auftrag gelesen oder freigegeben.
+
 Quellen:
 
 - [SAP: Sandbox ausprobieren und persönlicher API-Key](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/trying-out-apis-in-sandbox-environment)
