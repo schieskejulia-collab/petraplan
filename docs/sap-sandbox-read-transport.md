@@ -184,8 +184,6 @@ war nur im Runner verfügbar und wurde von uns nicht ausgelesen. Ein kompletter
 privater Metadatenbeleg, das akzeptierte Dienstprofil und ein gezielter echter
 Auftragsabruf bleiben offen. Es wurde kein Auftrag gelesen oder freigegeben.
 
-Quellen:
-
 ## Ergänzung: privater vollständiger Metadatenvergleich
 
 Für die Untersuchung der Byteabweichung wird die vollständige nächste
@@ -222,3 +220,51 @@ geprüft. Erst der vollständige Vergleich beider Dateien erlaubt eine Aussage
 - [SAP: Sandbox ausprobieren und persönlicher API-Key](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/trying-out-apis-in-sandbox-environment)
 - [SAP: API-Codebeispiele und APIKey-Header](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/consume-content?q=API+key)
 - [SAP: Sales Order V2 Item Pricing Element](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/19d48293097f4a2589433856b034dfa5/e0dd44581efca007e10000000a441470.html)
+
+
+## Ergebnis des vollständigen privaten Vergleichs
+
+Die alte EDMX wurde aus dem bereitgestellten Datenpaket extrahiert und auf die
+im Katalog eingefrorene SHA-256 geprüft. Der zweite authentifizierte
+[Metadatenlauf](https://github.com/schieskejulia-collab/petraplan/actions/runs/47178726727)
+erfasste die neue vollständige Antwort, die verschlüsselt übertragen und nach
+Prüfung von Artefakt-Hash, Empfängerbindung, GCM-Authentisierung, Body-Hash und
+Lauf-/Commitbindung privat rekonstruiert und dauerhaft gesichert wurde.
+
+Der [öffentliche Vergleichsauszug](evidence/sap-metadata-comparison-summary-2026-12-03.json)
+enthält keine Rohantwort und keine Namen der zusätzlichen privaten Felder.
+Festgestellt wurden genau zwei zusätzliche Positions-Property-Deklarationen
+und 13 Pfadpräfixänderungen: elf Vokabularreferenzen sowie zwei Metadatenlinks.
+Die bestehenden Elemente, Schlüssel, Eigenschaften und Navigationsbeziehungen
+wurden darüber hinaus nicht verändert oder entfernt. Namespacebindungen und
+die Reihenfolge bestehender Geschwister sind unverändert.
+
+Die Bytes sind vollständig erklärt: 100 + 91 Bytes für die zwei zusätzlichen
+Felddeklarationen und 13 × 12 Bytes für den Präfix `/s4hanacloud` ergeben exakt
+347 Bytes. Nach ausschließlich diesen Rücknahmen an einer Vergleichskopie
+entsteht wieder die byteidentische alte Datei mit der eingefrorenen Prüfsumme.
+Die empfangenen Originaldateien bleiben unverändert erhalten.
+
+Das ist eine abgegrenzte Schemaerweiterung plus geänderte Linkpfade. Es ist
+kein Nachweis von Datenverlust und keine automatische Freigabe der Quelle.
+Die Inhalte oder Erreichbarkeit der referenzierten Vokabulare wurden nicht
+verglichen. Die fachliche Verwendung der Zusatzfelder bleibt offen; sie
+werden nicht automatisch in den bisherigen Katalog übernommen oder ignoriert.
+Dieser Katalog behält seine ursprüngliche Identität und seinen ursprünglichen
+Hash. Die Live-Fassung braucht eine eigene geprüfte Profilbindung.
+
+Reproduktion im privaten Aufrufer:
+
+```sh
+python3 scripts/compare-sap-metadata.py ORIGINAL.edmx LIVE.edmx --out PRIVATE_REPORT.json
+python3 scripts/tests/test_compare_sap_metadata.py
+```
+
+Der vollständige Vergleichsbericht enthält XML-Fragmente und gehört in einen
+privaten Belegspeicher. Der Prüfer vergleicht Elemente anhand stabiler
+Mitgliedsidentitäten, sämtliche Attribute, bedeutungstragende Texte und Tails,
+Reihenfolge und Namespacebindungen. Der separate Raw-Tokenvergleich erfasst
+alle Bytes; die spezifische Byte-Gegenprobe erklärt die beobachtete Abweichung
+vollständig. Kommentare, PIs und Deklarationen sind kein Bestandteil des
+Elementbaumvergleichs, wohl aber der separaten Bytebetrachtung. Allgemeine
+XML-/OData-Gleichwertigkeit oder eine fachliche Bewertung leitet er nicht ab.
