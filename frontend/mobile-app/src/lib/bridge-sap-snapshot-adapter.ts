@@ -5,6 +5,7 @@ import {
   type SapCatalogueProperty,
 } from "./bridge-sap-catalogue-v1.js";
 import { resolveSapCoverage, type VerifiedSapCoverage, type SapReadReceipt, type SapRowOrigin } from "./bridge-sap-coverage-proof.js";
+import { checkSapPositionArithmetic, type SapPositionRule, type SapPositionCheck } from "./bridge-sap-position-check.js";
 
 /** These scope/reference declarations provide provenance, never authentication. */
 export type SapSnapshotSource = {
@@ -70,6 +71,8 @@ export type SapSnapshotAdaptation = {
   headers: SapRowObservation[];
   items: SapRowObservation[];
   orders: SapOrderObservation[];
+  /** Optional, separately declared business-rule observations; never a release gate. */
+  positionChecks: SapPositionCheck[];
   issues: SapIssue[];
   structurallyReadable: boolean;
   canonicalRecord: null;
@@ -106,7 +109,7 @@ function decimal(value: unknown, property: SapCatalogueProperty): SapDecimalObse
  * It produces source observations and candidate associations only. Catalogue
  * metadata and equal keys cannot grant business meaning or release authority.
  */
-export function adaptSapOrderSnapshots(input: SapSnapshotBatch, options: { coverage?: VerifiedSapCoverage } = {}): SapSnapshotAdaptation {
+export function adaptSapOrderSnapshots(input: SapSnapshotBatch, options: { coverage?: VerifiedSapCoverage; positionRule?: SapPositionRule } = {}): SapSnapshotAdaptation {
   const issues: SapIssue[] = [];
   const add = (kind: SapIssue["kind"], code: string, source: SapIssue["source"], path: string) =>
     issues.push({ kind, code, source, path, blockingForCanonicalUse: true });
@@ -121,7 +124,7 @@ export function adaptSapOrderSnapshots(input: SapSnapshotBatch, options: { cover
     adapterVersion: "sap-order-snapshot-v3", catalogueVersion: sapCatalogueVersion,
     catalogueEdmxSha256: sapCatalogueEdmxSha256,
     catalogueBinding: "compiled_catalogue_not_live_metadata",
-    sourceSnapshot, headers: [], items: [], orders: [], issues,
+    sourceSnapshot, headers: [], items: [], orders: [], positionChecks: [], issues,
     structurallyReadable: false, canonicalRecord: null, semanticMapping: "UNRESOLVED",
     sourceIdentityVerified: false, releaseAuthority: "none", writePolicy: "forbidden",
   };
@@ -312,5 +315,6 @@ export function adaptSapOrderSnapshots(input: SapSnapshotBatch, options: { cover
     result.orders.push(order);
   }
   result.structurallyReadable = !issues.some(issue => issue.kind === "structure");
+  if (options.positionRule !== undefined) result.positionChecks = result.items.map(row => checkSapPositionArithmetic(row, options.positionRule));
   return result;
 }
