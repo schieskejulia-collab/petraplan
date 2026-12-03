@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { sealMetadata, openMetadata } from '../sap-metadata-seal.mjs';
+import { sealMetadata, openMetadata, sealOrderCapture, openOrderCapture } from '../sap-metadata-seal.mjs';
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const publicKey = pair.publicKey.export({ type: 'spki', format: 'pem' });
@@ -30,4 +30,11 @@ test('a different recipient and a wrong body digest cannot be accepted', () => {
   const sealed = sealMetadata(observation, publicKey);
   assert.throws(() => openMetadata(sealed, other.privateKey.export({ type: 'pkcs8', format: 'pem' })), /METADATA_SEAL_INVALID/);
   assert.throws(() => openMetadata(sealMetadata({ ...observation, bodySha256: '0'.repeat(64) }, publicKey), privateKey), /METADATA_SEAL_INVALID/);
+});
+
+test('order and metadata receipt purposes cannot be interchanged', () => {
+  const order = sealOrderCapture(observation, publicKey);
+  assert.deepEqual(openOrderCapture(order, privateKey), observation);
+  assert.throws(() => openMetadata(order, privateKey), /METADATA_SEAL_INVALID/);
+  assert.throws(() => openOrderCapture(sealMetadata(observation, publicKey), privateKey), /METADATA_SEAL_INVALID/);
 });

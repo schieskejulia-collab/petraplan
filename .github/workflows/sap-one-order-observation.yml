@@ -1,0 +1,41 @@
+name: SAP One Order Observation
+
+on:
+  push:
+    branches: [feat/sap-one-order-observation]
+    paths:
+      - .github/workflows/sap-one-order-observation.yml
+      - scripts/sap-one-order-read.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  order-one:
+    if: github.repository == 'schieskejulia-collab/petraplan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compile existing SAP reader and adapter
+        working-directory: frontend/mobile-app
+        run: npx --yes --package=typescript@5.9.3 tsc src/lib/bridge-sap-snapshot-adapter.ts --strict --target ES2022 --module ES2022 --moduleResolution bundler --skipLibCheck --outDir .bridge-test-build
+      - name: Read exactly order one with reviewed metadata binding
+        env:
+          SAP_SANDBOX_API_KEY: ${{ secrets.SAP_SANDBOX_API_KEY }}
+          SAP_ORDER_ENCRYPTED_OUT: ${{ runner.temp }}/sap-order-one.encrypted.json
+        run: node scripts/sap-one-order-read.mjs
+      - name: Retain encrypted receipt including blocked observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sap-order-one-encrypted-receipt
+          path: ${{ runner.temp }}/sap-order-one.encrypted.json
+          if-no-files-found: warn
+          retention-days: 7

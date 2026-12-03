@@ -1,11 +1,10 @@
 import { createCipheriv, createDecipheriv, createHash, createPublicKey, randomBytes, publicEncrypt, privateDecrypt, constants } from 'node:crypto';
 
-const kind = 'private_sap_metadata_capture_v1';
 const fingerprint = key => createHash('sha256').update(createPublicKey(key).export({ type: 'spki', format: 'der' })).digest('hex');
 const fail = () => { throw new Error('METADATA_SEAL_INVALID'); };
 
 /** Recipient public key only; private key is never provisioned to the runner. */
-export function sealMetadata(observation, publicKeyPem) {
+function seal(observation, publicKeyPem, kind) {
   const recipient = createPublicKey(publicKeyPem);
   if (recipient.asymmetricKeyType !== 'rsa' || recipient.asymmetricKeyDetails.modulusLength < 2048) fail();
   const key = randomBytes(32), iv = randomBytes(12);
@@ -21,7 +20,7 @@ export function sealMetadata(observation, publicKeyPem) {
 }
 
 /** Local recovery only. No private-key path or credential is built into this module. */
-export function openMetadata(envelope, privateKeyPem) {
+function open(envelope, privateKeyPem, kind) {
   try {
     if (envelope.kind !== kind || envelope.cipher !== 'AES-256-GCM' || envelope.keyWrap !== 'RSA-OAEP-SHA256' || fingerprint(privateKeyPem) !== envelope.recipientSha256) fail();
     const decode = (v, max) => {
@@ -39,3 +38,8 @@ export function openMetadata(envelope, privateKeyPem) {
     return observation;
   } catch { fail(); }
 }
+
+export const sealMetadata = (observation, key) => seal(observation, key, 'private_sap_metadata_capture_v1');
+export const openMetadata = (envelope, key) => open(envelope, key, 'private_sap_metadata_capture_v1');
+export const sealOrderCapture = (observation, key) => seal(observation, key, 'private_sap_order_capture_v1');
+export const openOrderCapture = (envelope, key) => open(envelope, key, 'private_sap_order_capture_v1');
