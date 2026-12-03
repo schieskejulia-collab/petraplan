@@ -8,7 +8,7 @@
     "build": "vite build",
     "start": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:sap": "tsc src/lib/bridge-sap-snapshot-adapter.ts --strict --target ES2022 --module ES2022 --moduleResolution bundler --skipLibCheck --outDir .bridge-test-build && node --test tests/bridge-sap-snapshot-adapter.test.mjs tests/bridge-sap-coverage-proof.test.mjs"
+    "test:sap": "tsc src/lib/bridge-sap-snapshot-adapter.ts --strict --target ES2022 --module ES2022 --moduleResolution bundler --skipLibCheck --outDir .bridge-test-build && node --test tests/bridge-sap-*.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

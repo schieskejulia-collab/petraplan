@@ -1,5 +1,9 @@
 # SAP-Belegprüfer v3: implementierter Umfang
 
+Der ergänzende [Sandbox-Lesetransport](sap-sandbox-read-transport.md) beschreibt
+die spätere APIKey-Übergabe, Metadatenbeobachtung und weiterhin offene
+Live-Einrichtung. Er verleiht diesem Prüfer keine zusätzliche Freigabeautorität.
+
 Stand: 01.12.2026. Der lokale Leser und Prüfer sind implementiert und an
 `adaptSapOrderSnapshots` angeschlossen. Es ist kein akzeptiertes SAP-Live-Profil
 und kein produktiver Leserschlüssel vorinstalliert. Die positiven Testprofile
