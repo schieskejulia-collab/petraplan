@@ -27,7 +27,7 @@ export function createSapSandboxTransport({ apiKey, order, fetchImpl = globalThi
     const keys = [...url.searchParams.keys()];
     if (collection) {
       if (keys.length !== 2 || new Set(keys).size !== 2 || url.searchParams.get('$filter') !== `SalesOrder eq '${order}'` || url.searchParams.get('$expand') !== 'to_Item') fail('REQUEST_SCOPE_INVALID');
-    } else if (keys.length && !(navigation && keys.length === 1 && keys[0] === '$skiptoken' && url.searchParams.get('$skiptoken')?.length > 0 && url.searchParams.get('$skiptoken').length <= 4096)) fail('REQUEST_SCOPE_INVALID');
+    } else if (keys.length && !(path === entity && keys.length === 1 && keys[0] === '$expand' && url.searchParams.get('$expand') === 'to_Item') && !(navigation && keys.length === 1 && keys[0] === '$skiptoken' && url.searchParams.get('$skiptoken')?.length > 0 && url.searchParams.get('$skiptoken').length <= 4096)) fail('REQUEST_SCOPE_INVALID');
     return { metadata, path };
   }
 
