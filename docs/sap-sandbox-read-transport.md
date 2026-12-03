@@ -186,6 +186,39 @@ Auftragsabruf bleiben offen. Es wurde kein Auftrag gelesen oder freigegeben.
 
 Quellen:
 
+## Ergänzung: privater vollständiger Metadatenvergleich
+
+Für die Untersuchung der Byteabweichung wird die vollständige nächste
+Metadatenbeobachtung unmittelbar im Runner mit AES-256-GCM verschlüsselt.
+Der zufällige AES-Schlüssel wird mit RSA-OAEP/SHA-256 für den gesonderten
+Vergleichsempfänger verpackt. Nur dessen öffentlicher Empfängerschlüssel liegt
+im Repository; der private Schlüssel bleibt außerhalb von Repository,
+GitHub und Logs. Dies ist ein Verschlüsselungsschlüssel, kein Lesersignierschlüssel
+und keine neue Freigabeautorität.
+
+Der Workflow lädt ausschließlich `sap-metadata-capture.encrypted.json` als
+Artefakt mit sieben Tagen Aufbewahrung hoch. Es enthält keine unverschlüsselte
+Metadatenantwort. `encryptedCaptureWritten` meldet das Schreiben der verschlüsselten
+Datei; die erfolgreiche Artefaktablage ist separat im Workflow nachzuweisen.
+`rawBodyArchived: false` im öffentlichen Vorabbericht bleibt die Aussage über
+eine fehlende Klartextablage dort, nicht über die verschlüsselte Zusatzdatei.
+
+Für die private Auswertung werden Empfängerbindung, GCM-Authentisierung und
+Body-SHA-256 geprüft. Der danach rekonstruierte vollständige Antworttext und
+sein Empfangskontext müssen privat erhalten werden. Der Umschlag allein
+authentifiziert weder SAP noch den Ersteller, weil jeder mit dem öffentlichen
+Schlüssel verschlüsseln kann; Lauf-/Commitbindung und der Vergleich zur
+sichtbaren Prüfsumme bleiben eigene Herkunftsbelege. Der ursprüngliche
+Vorabbericht ohne Rohantwort wird nicht rückwirkend aufgewertet.
+
+Die ursprüngliche EDMX-Datei wurde im bereitgestellten Datenpaket vom
+28.11.2026 wiedergefunden und lokal auf die im Katalog eingefrorene SHA-256
+`b2a17db8231e999dd3ef937db6a55d5f4966987eb1678b81051d5678f5594c31`
+geprüft. Erst der vollständige Vergleich beider Dateien erlaubt eine Aussage
+über die Ursache der Byteabweichung.
+
+## Quellen
+
 - [SAP: Sandbox ausprobieren und persönlicher API-Key](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/trying-out-apis-in-sandbox-environment)
 - [SAP: API-Codebeispiele und APIKey-Header](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/consume-content?q=API+key)
 - [SAP: Sales Order V2 Item Pricing Element](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/19d48293097f4a2589433856b034dfa5/e0dd44581efca007e10000000a441470.html)

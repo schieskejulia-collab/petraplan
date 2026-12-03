@@ -2,14 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const script = fileURLToPath(new URL('../sap-sandbox-metadata-probe.mjs', import.meta.url));
 const fakeKey = 'constructed-only-no-real-credential';
 const xml = '<edmx:Edmx xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns="http://schemas.microsoft.com/ado/2008/09/edm"><edmx:DataServices><Schema Namespace="API_SALES_ORDER_SRV"><EntityType Name="A_SalesOrderType"><Property Name="SalesOrder" Type="Edm.String"/></EntityType></Schema></edmx:DataServices></edmx:Edmx>';
-function run(mock, key = fakeKey) {
+function run(mock, key = fakeKey, extraEnv = {}) {
   return spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(mock), script], {
     encoding: 'utf8', timeout: 15000,
-    env: { PATH: process.env.PATH, ...(key ? { SAP_SANDBOX_API_KEY: key } : {}) },
+    env: { PATH: process.env.PATH, ...(key ? { SAP_SANDBOX_API_KEY: key } : {}), ...extraEnv },
   });
 }
 function response(body, status = 200) {
@@ -52,4 +55,18 @@ test('invalid XML is rejected without echoing parser text', () => {
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.equal(result.stderr.trim(), 'SAP_METADATA_PREFLIGHT_FAILED');
+});
+
+test('configured capture output contains an encrypted envelope, never a plaintext response', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sap-probe-test-'));
+  try {
+    const path = join(dir, 'sealed.json');
+    const result = run(response(xml), fakeKey, { SAP_METADATA_ENCRYPTED_OUT: path });
+    assert.equal(result.status, 0, result.stderr);
+    const file = readFileSync(path, 'utf8');
+    assert.equal(JSON.parse(file).kind, 'private_sap_metadata_capture_v1');
+    assert.equal(file.includes(fakeKey), false);
+    assert.equal(file.includes(xml), false);
+    assert.ok(result.stdout.includes('"encryptedCaptureWritten":true'));
+  } finally { rmSync(dir, { recursive: true }); }
 });
