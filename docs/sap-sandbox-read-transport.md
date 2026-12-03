@@ -125,6 +125,32 @@ bereitstellen, Metadaten empfangen und prüfen, ein bestätigtes Dienstprofil
 und den Leserschlüssel getrennt einrichten, genau einen Auftrag lesen.
 Erst danach den tatsächlich belegbaren Konditionsfall auswählen.
 
+## GitHub-Secret und erster Metadaten-Prüflauf
+
+Der persönliche Schlüssel wird als Repository-Secret `SAP_SANDBOX_API_KEY`
+bereitgestellt. Der Workflow `SAP Sandbox Metadata Preflight` liest dieses
+Secret ausschließlich im betreffenden Node-Schritt. Er läuft bei Änderungen
+der drei Metadaten-Prüfdateien auf `feat/sap-sandbox-read-transport`; später
+kann er nach Registrierung im Standardbranch auch manuell gestartet werden.
+Es gibt keinen `pull_request_target`-Trigger und keine Übergabe des Secrets
+an die Testläufe, den XML-Parser oder fremde Aktionen.
+
+Dieser Vorabtest sendet exakt einen GET auf `$metadata`. Er lädt keine
+Auftrags-, Positions- oder Konditionsdaten und erzeugt keine Freigabe.
+Der öffentliche Bericht enthält SHA-256, HTTP-Status, Empfangszeit und eine
+feste Auswahl bekannter Strukturmerkmale (Typen, Schlüssel, Eigenschaften
+und Navigationsziele). Freie XML-Attribute, Annotationen und Parserfehler
+werden nicht veröffentlicht. Der SHA-Vergleich mit dem kompilierten Katalog
+ist ein Bytevergleich und keine automatische Profilannahme.
+
+Die Rohantwort bleibt nur im Speicher des Runners und wird weder als Artefakt
+noch im Repository oder im Log gespeichert (`rawBodyArchived: false`). Der
+Bericht ist deshalb eine vorläufige Zugang-/Strukturbeobachtung, kein lückenlos
+archivierter Metadatenbeleg. Vor einer abschließenden Live-Abnahme muss die
+vollständige Rohantwort in einem privaten Belegspeicher gesichert werden.
+Ein erfolgreicher Metadaten-Prüflauf ersetzt weder diese Archivierung noch
+Dienstprofil, Datenstandbindung, Leserschlüssel oder einen echten Auftragsabruf.
+
 Quellen:
 
 - [SAP: Sandbox ausprobieren und persönlicher API-Key](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/trying-out-apis-in-sandbox-environment)

@@ -1,0 +1,30 @@
+name: SAP Sandbox Metadata Preflight
+
+on:
+  push:
+    branches: [feat/sap-sandbox-read-transport]
+    paths:
+      - .github/workflows/sap-sandbox-metadata-preflight.yml
+      - scripts/sap-sandbox-metadata-probe.mjs
+      - scripts/sap-metadata-summary.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    if: github.repository == 'schieskejulia-collab/petraplan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read metadata with repository secret
+        env:
+          SAP_SANDBOX_API_KEY: ${{ secrets.SAP_SANDBOX_API_KEY }}
+        run: node scripts/sap-sandbox-metadata-probe.mjs
