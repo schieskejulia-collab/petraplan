@@ -79,6 +79,10 @@ ergänzt. `semanticMapping` bleibt `UNRESOLVED`, `canonicalRecord` bleibt `null`
 
 ## Prüfung
 
+Die optionale [Positions-Rechenprüfung](sap-position-arithmetic-check.md)
+ergänzt inzwischen den bekannten F-19-Rundungsfall und eigene Gegenproben.
+Sie verändert die hier beschriebenen Katalog- und Freigabegrenzen nicht.
+
 Im Verzeichnis `frontend/mobile-app`:
 
 ```sh
@@ -89,7 +93,8 @@ npm run build
 ```
 
 `test:sap` kompiliert den SAP-Adapter mit strenger TypeScript-Prüfung und führt
-88 Tests aus. Der vollständige mobile Brückentestlauf nach Kompilierung wie in
+die SAP-Tests aus. Der historische v3-Lauf vor Ergänzung der Positionsprüfung
+umfasste 88 SAP-Tests. Der damalige vollständige mobile Brückentestlauf nach Kompilierung wie in
 `.github/workflows/ci.yml` enthält 305 bestandene Tests: 217 bestehende und 88
 SAP-Tests. Hinzu kommen acht Tests des Bereinigungswerkzeugs. Typecheck und Frontend-Build bestanden lokal ebenfalls.
 
