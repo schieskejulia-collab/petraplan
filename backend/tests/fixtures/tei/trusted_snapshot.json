@@ -1,0 +1,19 @@
+{
+  "source": "BetaMasaheft/Works/1001-2000/LIT1340EnochE.xml",
+  "git_blob_sha1": "319e0500df5c468c299a056ff5c3bec4f0bc58af",
+  "sha256": "61dd5b372894e54c10f661740d0dd3fbfbfaeef4c99c55690eed4b4aae03f6d9",
+  "bytes": 713504,
+  "record_id": "LIT1340EnochE",
+  "editions": [
+    "ed1",
+    "EOTCed"
+  ],
+  "chapters_per_edition": 108,
+  "expected_baseline_warnings": [
+    {
+      "code": "LINE_NUMBER_SEQUENCE",
+      "location": "EOTCed/21"
+    }
+  ],
+  "semantic_approval": false
+}

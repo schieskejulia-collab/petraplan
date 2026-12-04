@@ -1,0 +1,28 @@
+name: TEI snapshot case pipeline
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tei:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest backend.tests.test_tei -v
+      - name: Full source to case view to byte-exact export roundtrip
+        run: >-
+          python3 scripts/inspect-tei.py backend/tests/fixtures/tei/LIT1340EnochE.xml
+          --sha256 61dd5b372894e54c10f661740d0dd3fbfbfaeef4c99c55690eed4b4aae03f6d9
+          --output /tmp/henoch-tei-case
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-tei-case.mjs /tmp/henoch-tei-case/case.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: henoch-tei-case
+          path: /tmp/henoch-tei-case/
