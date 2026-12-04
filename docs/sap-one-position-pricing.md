@@ -115,3 +115,12 @@ Gemeinsamer Datenstand und signierte Konditions-Coverage bleiben ungeklärt.
 
 Der [öffentliche Abschlussnachweis](evidence/sap-xr1-investigation-conclusion-2026-12-04.json)
 enthält ausschließlich den Geltungsbereich, feste Befundcodes und Prüfsummen.
+
+## Mitgeführter Grundbereich
+
+Das [Grundbereich-Inventar](sap-scope-inventory.md) ordnet Beobachtung,
+technische Schutzregel, dokumentierte Quellenregeln, Rechenhypothesen und
+Abschlussbefund einzeln zu. Jeder Eintrag ist versioniert und über `scopeRef`
+an genau Fall, Quelle und erfassten Stand gebunden. Beobachtungszeit,
+Metadaten-/Paketstand, Lesercode und unbekannte fachliche Gültigkeit bleiben
+getrennt. Ein passender Inventareintrag aktiviert keine Preisregel.
