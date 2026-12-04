@@ -7,17 +7,24 @@ permissions:
 jobs:
   tei:
     runs-on: ubuntu-latest
+    env:
+      TEI_SCHEMA: /tmp/tei-schema/tei-betamesaheft.rng
+      TEI_COMPILER_DIRECTORY: /tmp/tei-schema
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 -m unittest backend.tests.test_tei -v
+      - run: python3 -m pip install lxml==6.1.1 saxonche==13.1.1
+      - run: python3 scripts/prepare-tei-schema.py --output /tmp/tei-schema
+      - run: python3 -m unittest backend.tests.test_tei backend.tests.test_tei_schema -v
       - name: Full source to case view to byte-exact export roundtrip
         run: >-
           python3 scripts/inspect-tei.py backend/tests/fixtures/tei/LIT1340EnochE.xml
           --sha256 61dd5b372894e54c10f661740d0dd3fbfbfaeef4c99c55690eed4b4aae03f6d9
           --output /tmp/henoch-tei-case
+          --schema /tmp/tei-schema/tei-betamesaheft.rng
+          --compiler-directory /tmp/tei-schema
       - uses: actions/setup-node@v4
         with:
           node-version: 24
