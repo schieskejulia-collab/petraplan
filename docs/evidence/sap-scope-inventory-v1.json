@@ -1,0 +1,195 @@
+{
+  "kind": "sap_scope_inventory_v1",
+  "version": "1",
+  "inventoryPurpose": "historical_evidence_index_not_executable_business_rule_registry",
+  "reviewedOn": "2026-12-04",
+  "contexts": {
+    "capture-47230840592": {
+      "caseId": "sap-one-position-pricing:47230840592",
+      "sourceId": "sap-sandbox/API_SALES_ORDER_SRV",
+      "sourceOrigin": "https://sandbox.api.sap.com",
+      "servicePath": "/s4hanacloud/sap/opu/odata/sap/API_SALES_ORDER_SRV",
+      "environment": "sandbox",
+      "workflowRun": "47230840592",
+      "codeCommit": "829043ab2e643f5406e7be6120ed5dfbe372c779",
+      "metadataSha256": "8806ce73bb22dfa48b305a122fc305bb5d16098723278e61be085278046ddf2d",
+      "bundleSha256": "77de33b71ee662174457845f0f5fd67fc3d292b4533fe63381d9c2d1bf4c0012",
+      "observationStartedAt": "2026-12-03T23:49:42.886Z",
+      "observationEndedAt": "2026-12-03T23:49:43.830Z",
+      "sourceSystemVersion": null,
+      "businessEffectiveFrom": null,
+      "businessEffectiveUntil": null,
+      "snapshotConsistency": "unproven",
+      "sourceIdentityEvidence": "configured_endpoint_only",
+      "pricingSignatureVerified": false
+    }
+  },
+  "entries": [
+    {
+      "id": "sap-pricing-originals-observed",
+      "version": "1",
+      "title": "Originalantworten und Fundstellen",
+      "kind": "OBSERVATION",
+      "evidenceState": "OBSERVED",
+      "caseApplicability": "OBSERVED_FOR_CAPTURE",
+      "scopeRef": "capture-47230840592",
+      "statement": "Originalantworten, Zeilen und Feldpointer sind für genau diesen erfassten Beleg nachgeprüft.",
+      "ruleDomain": "Erfasster Sandbox-Beleg; kein allgemeiner Vollständigkeits- oder Preisnachweis.",
+      "evidenceReferences": [
+        "docs/evidence/sap-one-position-pricing-2026-12-04.json"
+      ],
+      "missingEvidence": [],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "sap-pricing-original-preservation-guard",
+      "version": "1",
+      "title": "Originalwerte erhalten",
+      "kind": "IMPLEMENTED_GUARD",
+      "evidenceState": "IMPLEMENTED",
+      "caseApplicability": "IMPLEMENTED_FOR_READER_PROFILE",
+      "scopeRef": "capture-47230840592",
+      "statement": "Der verwendete Leser erhält Originale und gibt keine Schreib- oder Preisfreigabe.",
+      "ruleDomain": "Implementierter Einzelpositions-Leser am gebundenen Code-Commit; keine genehmigte fachliche Preisregel.",
+      "evidenceReferences": [
+        "scripts/sap-position-pricing-read.mjs",
+        "scripts/tests/sap-position-pricing.test.mjs",
+        "docs/evidence/sap-one-position-pricing-2026-12-04.json"
+      ],
+      "missingEvidence": [],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "xr-independent-rounding",
+      "version": "1",
+      "title": "Einzelrundung als Gegenprobe",
+      "kind": "HYPOTHESIS",
+      "evidenceState": "TESTED_HYPOTHESIS",
+      "caseApplicability": "UNPROVEN",
+      "scopeRef": "capture-47230840592",
+      "statement": "Die einfache Prozentrechnung mit unabhängiger Einzelrundung reproduziert nicht alle gelieferten Beträge.",
+      "ruleDomain": "Annahme: Prozentrechnung ohne Verkettung, ROUND_HALF_UP auf zwei Stellen; keine nachgewiesene SAP-Regel.",
+      "evidenceReferences": [
+        "docs/evidence/sap-xr1-investigation-conclusion-2026-12-04.json"
+      ],
+      "missingEvidence": [
+        "Actual calculation and rounding configuration"
+      ],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "xr-largest-amount-adjustment",
+      "version": "1",
+      "title": "Ausgleich beim größten Betrag",
+      "kind": "HYPOTHESIS",
+      "evidenceState": "TESTED_HYPOTHESIS",
+      "caseApplicability": "UNPROVEN",
+      "scopeRef": "capture-47230840592",
+      "statement": "Das mathematische Modell reproduziert den Beleg, identifiziert aber nicht die tatsächliche Ursache.",
+      "ruleDomain": "Annahme: ein verbleibender Cent wird einem betragsmäßig größten gerundeten Anteil zugeordnet.",
+      "evidenceReferences": [
+        "docs/evidence/sap-xr1-investigation-conclusion-2026-12-04.json"
+      ],
+      "missingEvidence": [
+        "Actual engine identity and case-bound rounding rule"
+      ],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "xr-minimum-absolute-error",
+      "version": "1",
+      "title": "Ausgleich mit minimaler Gesamtabweichung",
+      "kind": "HYPOTHESIS",
+      "evidenceState": "TESTED_HYPOTHESIS",
+      "caseApplicability": "UNPROVEN",
+      "scopeRef": "capture-47230840592",
+      "statement": "Das eigene mathematische Modell reproduziert den Beleg und unterscheidet sich im Gegenbeispiel vom größten-Betrag-Modell.",
+      "ruleDomain": "Annahme: ein verbleibender Cent, Minimum der Summe absoluter Einzelabweichungen; keine zertifizierte Vendor-Implementierung.",
+      "evidenceReferences": [
+        "docs/evidence/sap-xr1-investigation-conclusion-2026-12-04.json"
+      ],
+      "missingEvidence": [
+        "Actual engine implementation and rounding configuration"
+      ],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "sap-group-rounding-reference",
+      "version": "1",
+      "title": "SAP-Gruppenkonditionsregel",
+      "kind": "DOCUMENTED_RULE",
+      "evidenceState": "DOCUMENTED",
+      "caseApplicability": "UNPROVEN",
+      "scopeRef": "capture-47230840592",
+      "statement": "Eine allgemeine Quellenregel ist dokumentiert; ihre Anwendung auf die verschiedenen XR-Konditionsarten dieser Position ist nicht nachgewiesen.",
+      "ruleDomain": "SAP-Beitrag vom 22.05.2020, Anwendungsstand Cloud 2005: Kopf-/Positionsausgleich derselben Konditionsgruppe unter dokumentierten Voraussetzungen. Keine archivierte Byteversion der Webseite.",
+      "evidenceReferences": [
+        "https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/common-issues-in-rounding-in-pricing-and-group-condition-rounding-issues/ba-p/12844414"
+      ],
+      "missingEvidence": [
+        "Case-bound grouping and RoundDiffComp configuration",
+        "Applicable source-system version"
+      ],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "vertex-rounding-reference",
+      "version": "1",
+      "title": "Vertex-Rundungsbeschreibung",
+      "kind": "DOCUMENTED_RULE",
+      "evidenceState": "DOCUMENTED",
+      "caseApplicability": "UNPROVEN",
+      "scopeRef": "capture-47230840592",
+      "statement": "Eine Anbieterbeschreibung zu Rundungsebenen und Jurisdiktionsabweichungen liegt vor; der Anbieter dieses Belegs ist unbekannt.",
+      "ruleDomain": "Dokumentationsfeld roundAtLineLevel; Produkt-/Konfigurationsversion dieses Falls unbekannt, keine archivierte Byteversion der Webseite.",
+      "evidenceReferences": [
+        "https://developer.vertexinc.com/vertex-marketplaces/docs/calculation-api-fields"
+      ],
+      "missingEvidence": [
+        "Actual vendor and version",
+        "Actual rounding settings",
+        "Case-bound tax request/response"
+      ],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    },
+    {
+      "id": "xr1-investigation-conclusion",
+      "version": "1",
+      "title": "Abschlussbefund zur Rundungsursache",
+      "kind": "CONCLUSION",
+      "evidenceState": "EVIDENCE_LIMIT_REACHED",
+      "caseApplicability": "CONCLUSION_FOR_CAPTURE",
+      "scopeRef": "capture-47230840592",
+      "statement": "Untersuchung am vorhandenen Beleg abgeschlossen, tatsächliche Ursache nicht belegbar; keine Korrektur oder Preisfreigabe.",
+      "ruleDomain": "Nur der bezeichnete gespeicherte Beleg und die dokumentierten Rechenannahmen; bei neuem Beleg neu prüfen.",
+      "evidenceReferences": [
+        "docs/evidence/sap-xr1-investigation-conclusion-2026-12-04.json"
+      ],
+      "missingEvidence": [
+        "Actual procedure/formula binding",
+        "Tax request/response or calculation trace",
+        "Common snapshot evidence"
+      ],
+      "automaticPriceDecisionPermitted": false,
+      "releaseAuthority": "none",
+      "writePolicy": "forbidden"
+    }
+  ],
+  "automaticPriceDecisionPermitted": false,
+  "releaseAuthority": "none",
+  "writePolicy": "forbidden"
+}
