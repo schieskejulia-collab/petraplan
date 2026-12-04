@@ -1,0 +1,37 @@
+{
+  "source_sha256": "61dd5b372894e54c10f661740d0dd3fbfbfaeef4c99c55690eed4b4aae03f6d9",
+  "schema_sha256": "19d9bfd8c7b940c8466ebe8bfa07512f5b0f95f7e09b113d45d44c4bf95b3e3c",
+  "compiler_sha256": {
+    "iso_svrl_for_xslt2.xsl": "0588d617924a0686255f6d182633d434c7986d561be8fcc3b363907d3f671b26",
+    "iso_schematron_skeleton_for_saxon.xsl": "95f3195d9f437ea8ff5f75d1a27f4e68ae20b236fe0d4a217bb4209f498a10a3"
+  },
+  "processor": "SaxonC-HE 13.1 from Saxonica",
+  "rng_passed": true,
+  "rng_errors": [],
+  "embedded_conditions_compiled": 128,
+  "original": {
+    "active_patterns": 75,
+    "fired_rule_events": 2475,
+    "failed_asserts": 0,
+    "successful_reports": 0,
+    "findings": []
+  },
+  "control": {
+    "active_patterns": 75,
+    "fired_rule_events": 2475,
+    "failed_asserts": 0,
+    "successful_reports": 1,
+    "findings": [
+      {
+        "kind": "successful-report",
+        "test": "@notBefore|@notAfter|@from|@to",
+        "role": "nonfatal",
+        "location": "/*:TEI[namespace-uri()='http://www.tei-c.org/ns/1.0'][1]/*:teiHeader[namespace-uri()='http://www.tei-c.org/ns/1.0'][1]/*:revisionDesc[namespace-uri()='http://www.tei-c.org/ns/1.0'][1]/*:change[namespace-uri()='http://www.tei-c.org/ns/1.0'][1]",
+        "text": "The @when attribute cannot be used with any other att.datable.w3c attributes."
+      }
+    ]
+  },
+  "control_detected": true,
+  "source_unchanged": true,
+  "scope": "Local schema evidence only; no translation, historical truth, runtime integration or release approval."
+}
