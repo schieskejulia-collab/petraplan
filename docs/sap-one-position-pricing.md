@@ -69,3 +69,49 @@ bestand für API und Mobile, einschließlich 28 Node-Transport-/CLI-/Konditionst
 `amountComparison: not_comparable`, `pricingSignatureVerified: false` und alle
 Freigabegrenzen bleiben bestehen. Nächster fachlicher Nachweis ist die konkrete
 Konditions- und Rundungsregel für diese Position; kein Merge oder Deployment.
+
+## Abschluss der Untersuchung am vorhandenen Snapshot
+
+Die Untersuchung der vorliegenden Konditionsantwort ist abgeschlossen;
+die tatsächliche Rundungsursache bleibt **nicht belegbar**. Dies schließt
+keinen fachlichen Fall frei und setzt keine technische Freigabegrenze herab.
+Ein Fehler in SAP wurde ebenso wenig bewiesen wie die konkrete Preisfindung.
+
+Die privaten Originalwerte lassen sich mit zwei ausdrücklich hypothetischen
+Modellen reproduzieren: Ausgleich beim größten absoluten Einzelbetrag sowie
+Ausgleich mit minimaler Summe absoluter Einzelabweichungen. Beide treffen
+hier dieselbe Zeile. Eine konstruierte Gegenprobe ergibt jedoch verschiedene
+Verteilungen. Die Übereinstimmung identifiziert deshalb weder Algorithmus
+noch Steueranbieter. Das zweite Modell ist eine eigene mathematische
+Hypothese, keine zertifizierte SAP-/Vertex-Nachimplementierung.
+
+Mit exakter Dezimalrechnung wurden die Gesamt- und Einzelrundung, alle sechs
+Ein-Cent-Zuweisungen und die unterscheidende Gegenprobe geprüft. Die
+Originalantwort-Hashes blieben unverändert. Beträge und vollständige
+Kandidaten stehen ausschließlich im privaten Abschlussbefund.
+
+Die [SAP-Sandbox-Dokumentation](https://help.sap.com/docs/business-accelerator-hub/sap-business-accelerator-hub/trying-out-apis-in-sandbox-environment)
+bezeichnet die Umgebung als API-Testumgebung mit Testdaten. Daraus folgt
+weder ein bestimmter aktiver Steueranbieter noch der Nachweis, dass diese
+konkrete Antwort ein statischer Mock sei. Ein erfolgreicher GET belegt
+keine Ausführung eines Steuerlaufs zum Abrufzeitpunkt.
+
+Die [allgemeine SAP-US-Steuerdokumentation](https://help.sap.com/docs/SAP_S4HANA_CLOUD/fd8427fa19d140c7b66d8457a70473a1/b5c65b6105574dda86ac20e226b2e8a3.html?locale=en-US)
+beschreibt die Formelbindungen für externe Steuerberechnung. Die tatsächliche
+Bindung dieses Auftrags ist nicht enthalten. Der
+[Gruppenkonditions-Beitrag](https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/common-issues-in-rounding-in-pricing-and-group-condition-rounding-issues/ba-p/12844414)
+belegt einen Kopf-/Positionsausgleich mit Voraussetzungen, keine nachgewiesene
+Ausgleichsgruppe zwischen den verschiedenen XR-Konditionsarten dieser Position.
+[Vertex](https://developer.vertexinc.com/vertex-marketplaces/docs/calculation-api-fields)
+beschreibt Rundungsebenen und einen Vergleich von Jurisdiktionsabweichungen;
+das identifiziert weder unseren Anbieter noch die vollständige Implementierung.
+
+Abschluss: keine automatische Betragskorrektur, keine pauschale Cent-Toleranz,
+keine aktivierte Rundungsregel und keine Preisfreigabe. Die Untersuchung
+wird erst bei neuen, an diesen Fall gebundenen Belegen wieder geöffnet:
+Kalkulationsschema/Formelbindung, Steueranbieter und Version,
+Rundungseinstellungen sowie Steuerrequest/-response oder Berechnungsprotokoll.
+Gemeinsamer Datenstand und signierte Konditions-Coverage bleiben ungeklärt.
+
+Der [öffentliche Abschlussnachweis](evidence/sap-xr1-investigation-conclusion-2026-12-04.json)
+enthält ausschließlich den Geltungsbereich, feste Befundcodes und Prüfsummen.
