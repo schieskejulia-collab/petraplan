@@ -11,22 +11,23 @@ function json(status, data, extra = {}) {
 }
 const fail = (status, error) => json(status,{error});
 function pilotConfiguration(env, url) {
-  const ids = (env.PETRAPLAN_HOSTED_PILOT_UIDS ?? '').split(',').map(s=>s.trim());
+  const ids = (env.PETRAPLAN_HOSTED_PILOT_UIDS ?? '').split(',').map(s=>s.trim().toLowerCase());
   let expected;
   try { expected = new URL(env.PETRAPLAN_HOSTED_ORIGIN); } catch { return null; }
   if (env.PETRAPLAN_HOSTED_DB_MODE !== 'pilot' || env.SUPABASE_URL !== ORIGINAL_DATABASE
     || expected.protocol !== 'https:' || expected.origin !== env.PETRAPLAN_HOSTED_ORIGIN
     || url.origin !== expected.origin || !ids.length || ids.some(id=>!UUID.test(id))
     || new Set(ids).size !== ids.length) return null;
-  return new Set(ids.map(id=>id.toLowerCase()));
+  return new Set(ids);
 }
 async function requestBody(request, allowEmpty = false) {
-  if (request.method === 'GET' || (allowEmpty && request.body === null)) return undefined;
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? ''))
-    throw Object.assign(new Error('JSON required'), {status:415});
+  if (request.method === 'GET') return undefined;
+  const isJson = /^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? '');
   const declared = request.headers.get('content-length');
   if (declared !== null && (!/^\d+$/.test(declared) || Number(declared)>MAX_JSON))
     throw Object.assign(new Error('Request too large'), {status:413});
+  if (!allowEmpty && !isJson)
+    throw Object.assign(new Error('JSON required'), {status:415});
   let n=0; const chunks=[];
   if (request.body) {
     for await (const chunk of request.body) {
@@ -35,6 +36,12 @@ async function requestBody(request, allowEmpty = false) {
       chunks.push(chunk);
     }
   }
+  // An empty stream is also bodyless. Never trust a zero length header
+  // as proof of emptiness when there are actual bytes.
+  if (declared !== null && ((Number(declared)===0 && n>0) || (Number(declared)>0 && n===0)))
+    throw Object.assign(new Error('Inconsistent request body'), {status:400});
+  if (allowEmpty && n===0) return undefined;
+  if (!isJson) throw Object.assign(new Error('JSON required'), {status:415});
   try {
     const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,n)));
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error();

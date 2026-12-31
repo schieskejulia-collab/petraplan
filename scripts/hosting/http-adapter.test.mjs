@@ -65,3 +65,26 @@ test('existing bodyless revalidation requests preserved only for opted-in routes
  assert.deepEqual(await (await call(h,'/api/revalidate',opts)).json(),{empty:true});
  assert.equal((await call(h,'/api/cases/a',opts)).status,415);
 });
+
+test('opted-in empty request streams are accepted, but length headers cannot hide data',async()=>{
+ const route={pattern:/^\/api\/revalidate$/,methods:['POST'],allowEmptyBody:true,handler:(q,res)=>res.status(200).json({empty:q.body===undefined})};
+ const h=createHostedHandler({routes:[route,...routes],authenticate,environment:()=>env});
+ const opts={method:'POST',headers:{...auth,origin}};
+ const empty=()=>new ReadableStream({start(controller){controller.close();}});
+ for(const headers of [opts.headers,{...opts.headers,'content-length':'0'},{...opts.headers,'content-type':'application/json','content-length':'0'}]){
+  const r=await call(h,'/api/revalidate',{...opts,headers,body:empty(),duplex:'half'});
+  assert.equal(r.status,200);assert.deepEqual(await r.json(),{empty:true});
+ }
+ assert.equal((await call(h,'/api/revalidate',{...opts,body:'{}',headers:{...opts.headers,'content-length':'0','content-type':'application/json'}})).status,400);
+ assert.equal((await call(h,'/api/revalidate',{...opts,body:empty(),duplex:'half',headers:{...opts.headers,'content-length':'12'}})).status,400);
+ assert.equal((await call(h,'/api/revalidate',{...opts,body:'not-json'})).status,415);
+ assert.equal((await call(h,'/api/cases/a',{...opts,body:empty(),duplex:'half',headers:{...opts.headers,'content-type':'application/json','content-length':'0'}})).status,400);
+});
+test('case-insensitive duplicate UUIDs lock pilot before authentication',async()=>{
+ const id='90000000-abcd-4000-8000-000000000001';
+ const h=createHostedHandler({routes,authenticate:()=>{throw Error('must not authenticate')},environment:()=>({...env,PETRAPLAN_HOSTED_PILOT_UIDS:id+','+id.toUpperCase()})});
+ assert.equal((await call(h,'/api/cases/a',{headers:auth})).status,503);
+ assert.equal((await (await call(h,'/api/hosting/readiness')).json()).databaseMode,'locked');
+ const h2=createHostedHandler({routes,authenticate:async()=>({user:{id},role:{active:true}}),environment:()=>({...env,PETRAPLAN_HOSTED_PILOT_UIDS:id.toUpperCase()})});
+ assert.equal((await call(h2,'/api/cases/a',{headers:auth})).status,200);
+});
