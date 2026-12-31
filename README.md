@@ -1,3 +1,35 @@
+# PetraPlan – Die eigenständige Legacy-Brücke
+
+PetraPlan ist die Prüf- und Übersetzungsbrücke zwischen Systemen: Daten
+werden nachvollziehbar gelesen, ihre Herkunft und Widersprüche geprüft,
+und Entscheidungen an Belege, Fassungen und menschliche Freigaben gebunden.
+Die ursprüngliche Datenbank bleibt bestehen. Dieses Repository ist nicht
+die separate Mila-Finanzassistent-App.
+
+## Wo finde ich was?
+
+| Bereich | Einstieg |
+| --- | --- |
+| Bestehende Benutzeroberfläche | [Frontend](frontend/mobile-app/) |
+| API und fachliche Prüfungen | [API](api/) · [Services](api-server/src/services/) |
+| Nachvollziehbare Datenbankregeln | [Migrationen](supabase/migrations/) |
+| Originaler Northwind-Beweis | [Pinned Reader](api-server/src/services/pinnedNorthwind.ts) |
+| Rechnungsprüfungen (XML/PDF, KoSIT, OCR) | [Vertrag](docs/invoice-contract.md) · [Worker](scripts/invoice-worker/) |
+| Abnahme, Freigaben und Dubletten | [Rechnungsteststrecke](docs/invoice-hosted-test-runbook.md) · [Dubletten](docs/invoice-duplicate-enforcement-design.md) |
+| Eigenständiges Hosting | [Deployment-Stand und offene Abnahme](docs/standalone-hosting.md) |
+| Wiederholbare Tests | [.github/workflows](.github/workflows/) |
+
+**Stand 31.12.2026:** Die maßgebliche Basis ist
+`integration/truth-chain-52-53-54`. Der eigenständige Hosting-Zweig
+`deployment/petraplan-standalone` verwendet dieselben API-Handler.
+Der originale Supabase-Bestand ist erreichbar; fehlende spätere
+Datenbankfunktionen, ein dauerhaft erreichbarer Rechnungsworker und
+die echte Live-End-to-End-Abnahme sind noch offen. SAP, Henoch und
+weitere offene PRs sind getrennte Entwicklungsstände, keine bereits
+bereitgestellten Funktionen.
+
+## Historische Projektidee (unverändert zur Einordnung)
+
 Mila – Die Legacy‑Brücke (MVP)
 
 „Die ‚Mila – Legacy‑Brücke‘ soll die Lücke schließen, indem sie eine intelligente Schnittstelle zwischen alten und neuen Welten schafft.“
@@ -117,4 +149,5 @@ Temporäre Datenbank
 „Basierend auf der KI-Interpretation generiert die ‚Mila – Legacy-Brücke‘ automatisch eine mobile App…“
 
 (Alle Referenzen stammen aus dem Originaldokument.)
+
 
