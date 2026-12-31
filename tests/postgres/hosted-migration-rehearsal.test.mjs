@@ -58,17 +58,29 @@ test('all ten pinned future migrations share one transaction and preserve the or
     assert.equal(original.length,1);
     // Keep every migration in the pinned manifest's chronological order and
     // verify the actual committed Git blob content before applying it.
-    assert.equal(manifest.migrationCandidates.length,10);
-    assert.deepEqual(manifest.migrationCandidates.map(x=>x.path),manifest.migrationCandidates.map(x=>x.path).sort());
+    const pinned=manifest.migrationCandidates.map(x=>x.path);
+    assert.equal(pinned.length,10);
+    assert.equal(new Set(pinned).size,pinned.length);
+    assert.deepEqual(pinned,[...pinned].sort());
+    for(const name of [
+      '20261026161308_release_history_integrity_guard',
+      '20261026162914_atomic_review_and_revocation',
+      '20261110183407_candidate_validation_freshness'
+    ]) assert.ok(pinned.includes('supabase/migrations/'+name+'.sql'),name+' must be rehearsed, not preinstalled by the fixture');
     await db.exec('begin');
+    // Compare the actual PostgreSQL transaction identity, rather than a regex
+    // which would also mistake PL/pgSQL function bodies for SQL transaction control.
+    const currentXid=async()=> (await db.query('select pg_current_xact_id()::text as xid')).rows[0].xid;
+    const xid=await currentXid();
     for(const entry of manifest.migrationCandidates){
       const sql=await migration(entry.path);
       const blob=createHash('sha1').update('blob '+sql.length+'\0').update(sql).digest('hex');
       assert.equal(blob,entry.gitBlobSha,entry.path);
       await db.exec(sql.toString('utf8'));
-      t.diagnostic('Installed '+entry.path.split('/').pop());
+      assert.equal(await currentXid(),xid,entry.path+' ended or replaced the migration transaction');
+      t.diagnostic('Installed '+entry.path.split('/').pop()+' in the same transaction');
     }
-    await db.exec('commit');
+    // Validate the structural and preservation invariants before committing.
     assert.deepEqual((await db.query('select id,ingestion_log_id,title,meaning from public.records where id=$1',[ids.record])).rows,original);
     const roles=(await db.query('select can_approve_invoice_exception,can_adjudicate_invoice_duplicates from public.bridge_actor_roles where user_id=$1',[ids.actor])).rows[0];
     assert.deepEqual(roles,{can_approve_invoice_exception:false,can_adjudicate_invoice_duplicates:false});
@@ -91,6 +103,8 @@ test('all ten pinned future migrations share one transaction and preserve the or
       assert.equal(result.length,1,name);
       assert.ok(['O','A'].includes(result[0].tgenabled),name);
     }
+    assert.equal(await currentXid(),xid,'Structural checks must still run inside the original transaction');
+    await db.exec('commit');
     // A brand new synthetic invoice enters the real original capture RPC.
     // Review alone cannot bypass the duplicate guard; explicit clearance is separate.
     const recordId=id(904);
