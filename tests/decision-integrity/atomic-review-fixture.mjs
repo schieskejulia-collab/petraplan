@@ -11,7 +11,7 @@ const quote=value=>'"'+value.replaceAll('"','""')+'"';
 /** Real observed columns/defaults and review constraints/triggers; adjacent
  * tables contain their observed columns but only the keys needed by the review
  * subschema. This is intentionally not described as a full Supabase replica. */
-export async function installAtomicReviewFixture(db) {
+export async function installAtomicReviewFixture(db, {applyPendingMigrations = true} = {}) {
  const metadata=JSON.parse(await read('../../docs/verification/2026-10-26-review-schema-observations.json'));
  const claimMetadata=JSON.parse(await read('../../docs/verification/2026-10-26-claim-write-schema-observations.json'));
  metadata.columns.push(...claimMetadata.columns);
@@ -46,9 +46,11 @@ export async function installAtomicReviewFixture(db) {
  const original=JSON.parse(await read('../../docs/verification/2026-10-26-original-schema-observations.json'));
  await db.exec('create table public.audit_log(id uuid primary key default gen_random_uuid(),actor_type text,table_name text,record_id uuid,action text,before_data jsonb,after_data jsonb,source text); grant all on public.audit_log to service_role;');
  await db.exec(original.triggers.find(t=>t.function==='audit_row_change').body);
- await db.exec(await read('../../supabase/migrations/20261026161308_release_history_integrity_guard.sql'));
- await db.exec(await read('../../supabase/migrations/20261026162914_atomic_review_and_revocation.sql'));
- await db.exec(await read('../../supabase/migrations/20261110183407_candidate_validation_freshness.sql'));
+ if(applyPendingMigrations) {
+  await db.exec(await read('../../supabase/migrations/20261026161308_release_history_integrity_guard.sql'));
+  await db.exec(await read('../../supabase/migrations/20261026162914_atomic_review_and_revocation.sql'));
+  await db.exec(await read('../../supabase/migrations/20261110183407_candidate_validation_freshness.sql'));
+ }
 }
 
 export async function seedAtomicReviewFixture(db) {
