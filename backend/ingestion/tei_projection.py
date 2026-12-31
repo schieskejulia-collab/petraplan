@@ -32,14 +32,38 @@ def byte_locations(raw):
     parser = expat.ParserCreate(namespace_separator='}')
     stack, spans = [], []
 
+    def opening_tag_end(start_at):
+        # Expat reports byte offsets; scan the opening tag without mistaking
+        # a literal '>' in a quoted attribute for the end of the tag.
+        quote = None
+        for offset in range(start_at + 1, len(raw)):
+            ch = raw[offset]
+            if quote is not None:
+                if ch == quote:
+                    quote = None
+            elif ch in (34, 39):
+                quote = ch
+            elif ch == 62:
+                return offset + 1
+        raise ValueError('Unterminated XML opening tag')
+
     def start(name, attrs):
-        stack.append((name, parser.CurrentByteIndex))
+        start_at = parser.CurrentByteIndex
+        open_end = opening_tag_end(start_at)
+        stack.append((name, start_at, open_end))
 
     def end(name):
-        open_name, start_at = stack.pop()
-        assert open_name == name
-        end_at = parser.CurrentByteIndex
-        if raw[end_at:end_at + 2] == b'</':
+        open_name, start_at, open_end = stack.pop()
+        if open_name != name:
+            raise ValueError('XML element location mismatch')
+        if raw[open_end - 2:open_end] == b'/>':
+            # The end event can point at the next tag (including the parent's
+            # closing tag), so derive this interval from the opening tag itself.
+            end_at = open_end
+        else:
+            end_at = parser.CurrentByteIndex
+            if end_at < open_end or raw[end_at:end_at + 2] != b'</':
+                raise ValueError('XML closing tag location mismatch')
             end_at = raw.index(b'>', end_at) + 1
         spans.append((name, start_at, end_at))
 

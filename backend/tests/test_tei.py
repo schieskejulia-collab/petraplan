@@ -36,6 +36,45 @@ class TEICaseTests(unittest.TestCase):
             root = ET.fromstring(b'<root xmlns="http://www.tei-c.org/ns/1.0">' + fragment + b'</root>')
             self.assertEqual(''.join(root[0].itertext()), row['raw_text'])
 
+    def test_self_closing_element_spans_preserve_exact_bytes(self):
+        from backend.ingestion.tei_projection import byte_locations
+        # The '>' inside each quoted attribute is not a tag boundary.
+        # The last self-closing child must not include the parent's closing tag.
+        first = b'<l n="a>b"/>'
+        last = b"<l n='c>d' />"
+        explicit = '<l>ቃለ</l>'.encode()
+        raw = b'<root>' + first + explicit + last + b'</root>'
+        actual = [(name, raw[start:end]) for name, start, end in byte_locations(raw)]
+        self.assertEqual(actual, [('root', raw), ('l', first), ('l', explicit), ('l', last)])
+        self.assertEqual(byte_locations(b'<root/>'), [('root', 0, 7)])
+
+    def test_roundtrip_cli_mismatch_is_rejected_even_with_optimization(self):
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        root = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            (path / 'source.xml').write_bytes(b'<root/>')
+            runner = '''
+import runpy, sys
+from unittest.mock import patch
+script, source, output = sys.argv[1:]
+sys.argv = [script, source, '--sha256', '0'*64, '--output', output,
+            '--schema', 'unused', '--compiler-directory', 'unused']
+with patch('backend.ingestion.tei.export_case', return_value=b'export'), \
+     patch('backend.ingestion.tei.import_case', return_value=(b'changed', {})), \
+     patch('backend.ingestion.tei_schema.PinnedTEISchemaValidator'):
+    runpy.run_path(script, run_name='__main__')
+'''
+            result = subprocess.run(
+                [sys.executable, '-O', '-c', runner, str(root / 'scripts/inspect-tei.py'),
+                 str(path / 'source.xml'), str(path / 'out')],
+                cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Original bytes were not restored', result.stderr)
+            self.assertFalse((path / 'out').exists())
+
     def test_export_tampering_is_rejected(self):
         original = json.loads(export_case(RAW, TRUST))
         for mutation in ['text', 'policy', 'translation', 'original', 'anchor', 'digest']:

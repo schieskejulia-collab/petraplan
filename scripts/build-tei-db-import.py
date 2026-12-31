@@ -154,7 +154,9 @@ def main():
     with args.output.open('x',encoding='utf-8') as stream:
         stream.write(query)
     print(json.dumps({'query_bytes':len(query.encode()),'source_sha256':SOURCE_SHA,
-                      'schema_status':case['schemaEvidence']['status'],'anchors':1274,'output':str(args.output)}))
+                      'schema_status':case['schemaEvidence']['status'],
+                      'anchors':len(case['projection']['chapters']) + len(case['projection']['lines']),
+                      'output':str(args.output)}))
 
 
 if __name__ == '__main__':

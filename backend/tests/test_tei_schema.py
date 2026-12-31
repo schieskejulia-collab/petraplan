@@ -107,4 +107,5 @@ class TEISchemaTests(unittest.TestCase):
                                      '--compiler-directory', COMPILER, '--output', str(p / 'out')],
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
+            self.assertIn('ValueError: Blocked source cannot become an exported case', result.stderr)
             self.assertFalse((p / 'out').exists())

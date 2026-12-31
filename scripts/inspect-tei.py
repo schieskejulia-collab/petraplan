@@ -18,7 +18,8 @@ with args.source.open('rb') as stream:
 validator = PinnedTEISchemaValidator(args.schema, args.compiler_directory)
 exported = export_case(original, args.sha256, validator)
 restored, case = import_case(exported, args.sha256, validator)
-assert restored == original
+if restored != original:
+    raise SystemExit('Original bytes were not restored')
 # Refuse existing directories, source overwrites and partial overwrites.
 args.output.mkdir(parents=True, exist_ok=False)
 (args.output / 'case.json').write_bytes(exported)
