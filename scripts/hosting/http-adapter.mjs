@@ -2,7 +2,7 @@
 export const ORIGINAL_DATABASE = 'https://yxhllviostywckxoehgf.supabase.co';
 const MAX_JSON = 4 * 1024 * 1024 + 16 * 1024; // 3 MiB binary + base64 + small JSON envelope
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const headers = () => new Headers({'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'});
+const headers = () => new Headers({'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag':'noindex, nofollow'});
 function json(status, data, extra = {}) {
   const h = headers();
   h.set('Content-Type', 'application/json; charset=utf-8');
@@ -20,8 +20,8 @@ function pilotConfiguration(env, url) {
     || new Set(ids).size !== ids.length) return null;
   return new Set(ids.map(id=>id.toLowerCase()));
 }
-async function requestBody(request) {
-  if (request.method === 'GET') return undefined;
+async function requestBody(request, allowEmpty = false) {
+  if (request.method === 'GET' || (allowEmpty && request.body === null)) return undefined;
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? ''))
     throw Object.assign(new Error('JSON required'), {status:415});
   const declared = request.headers.get('content-length');
@@ -95,7 +95,7 @@ export function createHostedHandler({routes,authenticate,environment=()=>process
         if(!auth) return response()??fail(401,'Authentication required');
         if(auth.role?.active!==true||!ids.has(String(auth.user?.id).toLowerCase())) return fail(403,'Pilot access required');
       }
-      req.body=await requestBody(request);
+      req.body=await requestBody(request,route.allowEmptyBody===true);
       await route.handler(req,res);
       return response()??fail(500,'Handler did not produce a response');
     } catch (error) {

@@ -58,3 +58,10 @@ test('unknown route, method, binary response, no-store',async()=>{
  assert.equal(r.headers.get('cache-control'),'private, no-store');
  assert.equal(await r.text(),'%PDF-test');
 });
+test('existing bodyless revalidation requests preserved only for opted-in routes',async()=>{
+ const route={pattern:/^\/api\/revalidate$/,methods:['POST'],allowEmptyBody:true,handler:(q,res)=>res.status(200).json({empty:q.body===undefined})};
+ const h=createHostedHandler({routes:[route,...routes],authenticate,environment:()=>env});
+ const opts={method:'POST',headers:{...auth,origin}};
+ assert.deepEqual(await (await call(h,'/api/revalidate',opts)).json(),{empty:true});
+ assert.equal((await call(h,'/api/cases/a',opts)).status,415);
+});
