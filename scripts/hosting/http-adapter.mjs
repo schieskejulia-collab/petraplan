@@ -1,4 +1,5 @@
 // Adapt the existing HTTP handlers. No alternative bridge implementation.
+import { sharedCaptureConfig, sharedCaptureSelected } from "../invoice-worker/shared-capture-protocol.mjs";
 export const ORIGINAL_DATABASE = 'https://yxhllviostywckxoehgf.supabase.co';
 const MAX_JSON = 4 * 1024 * 1024 + 16 * 1024; // 3 MiB binary + base64 + small JSON envelope
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -74,7 +75,7 @@ export function createHostedHandler({routes,authenticate,environment=()=>process
       if(url.pathname==='/api/hosting/readiness') {
         if(request.method!=='GET') return fail(405,'Method not allowed');
         return json(200,{service:'PetraPlan',databaseMode:pilotConfiguration(env,url)?'pilot-configured':'locked',
-          invoiceWorkerConfigured:Boolean(env.PETRAPLAN_INVOICE_WORKER_URL&&env.PETRAPLAN_INVOICE_WORKER_TOKEN),
+          invoiceWorkerConfigured:sharedCaptureSelected(env)?Boolean(sharedCaptureConfig(env)):Boolean(env.PETRAPLAN_INVOICE_WORKER_URL&&env.PETRAPLAN_INVOICE_WORKER_TOKEN),
           // A configured environment is NOT an E2E proof.
           endToEndVerified:false});
       }

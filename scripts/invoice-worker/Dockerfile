@@ -20,7 +20,7 @@ RUN python3 scripts/verification/prepare-invoice-resources.py /opt/kosit --runti
     && test ! -e /opt/kosit/inputs && test ! -e /opt/kosit/peppol
 COPY backend/ingestion/invoice.py backend/ingestion/invoice_pdf.py backend/ingestion/kosit_contract.py backend/ingestion/invoice_duplicate_signals.py backend/ingestion/
 COPY scripts/capture-invoice-case.mjs scripts/
-COPY scripts/invoice-worker/protocol.mjs scripts/invoice-worker/server.mjs scripts/invoice-worker/
+COPY scripts/invoice-worker/protocol.mjs scripts/invoice-worker/shared-capture-protocol.mjs scripts/invoice-worker/server.mjs scripts/invoice-worker/
 
 USER node
 EXPOSE 8080

@@ -44,3 +44,30 @@ same newly pinned source before any host activation. No changes to either
 runtime's trusted roles or deployment settings are authorized by this source
 migration. The two transports remain distinct until one isolated execution
 service is verified; do not make a stateless report silently persistent.
+
+## Shared execution — XML capture candidate (step 2)
+
+The existing Mila isolation image gains a second **server-selected** mode:
+`/v1/check` still returns only the summary, whereas `/v1/capture` returns the
+original KoSIT bytes and the same strict XML projection/decision, using the
+already existing captureEvidence option. The former cannot return raw evidence.
+Two independently configured HMAC keys and signing domains, one immutable
+image ID, one shared admission slot, no database access inside the worker.
+
+PetraPlan uses this transport only when the four server-side variables
+`PETRAPLAN_SHARED_CAPTURE_ENABLED=1`, `PETRAPLAN_SHARED_CAPTURE_URL` (HTTPS
+and exactly /v1/capture), `PETRAPLAN_SHARED_CAPTURE_KEY` (independent 32-byte
+hex secret) and `PETRAPLAN_SHARED_CAPTURE_IMAGE_ID` (sha256 image ID) are
+configured. Any partial configuration fails closed; neither old HTTP nor
+local parser is used as fallback. Existing role, case, database and review
+constraints remain. The API derives the original XML bytes from its own input
+and checks the original and report SHA-256, signed envelope, image and isolation.
+
+Capture is deliberately XML-only, 4 MiB transport input limit (hosted PetraPlan
+JSON envelope still has its smaller bound), 8 MiB KoSIT report limit and 16 MiB
+encoded response limit. PDF/A and the original embedded XML must have an
+explicit persistent evidence contract before hybrid capture is enabled.
+Mila's strict PDF/XML summary check remains available in the separate mode.
+No new migration, activation, host purchase or production environment change.
+The older worker remains as inactive compatibility/rollback code, not a
+fallback for shared capture. Local synthetic tests are not a real image proof.
