@@ -31,8 +31,10 @@ und Rechnungs-Holdout-PRs werden nicht ungeprüft zusammengeführt.
   `docs/invoice-hosted-test-runbook.md` beschreibt gepinnte KoSIT-Ressourcen,
   OCR, Token, HTTPS, Testfälle. Supabase Compute ist für das Originalprojekt
   am Stichtag nicht zugänglich. Netlify Functions ersetzen weder Java/Python
-  noch dauerhafte Dateisystem-Checkpoints. Eine dauerhafte Worker-Laufzeit
-  ist noch zu wählen; keine temporäre Tunnel-Lösung als Produktion.
+  noch dauerhafte Dateisystem-Checkpoints. Der Docker-Build enthält die manifestgeprüften Regeln ohne externes Volume.
+  Die getrennte Laufzeit ist noch zu wählen; keine temporäre Tunnel-Lösung
+  als Produktion. Der CI-Test mit 512 MiB RAM und Warm-Request-Zeitbudget
+  beweist keine tatsächliche Cloud-Kapazität oder Cold-Start-Zeit.
   Netlify-Request-/Response- und Zeitschranken am realen Worker messen.
   Die Transport-Schicht begrenzt JSON auf etwa 4 MiB (ca. 3 MiB Original);
   für größere oder langlaufende Prüfungen ist vor Freigabe ein geeigneter
@@ -66,6 +68,16 @@ isoliertem Schema mit fiktiven Fällen, Sicherung und ausdrückliche
 Freigabe für den Originalbestand. Keine Bestandsdatenbank klonen.
 Die zwei umbenannten inneren Dublettenfunktionen dürfen auch für
 service_role nicht direkt ausführbar sein.
+
+## Nachtrag am 01.01.2027
+
+Die zehn gepinnten Migrationen sind nach verschlüsselter Sicherung und
+isoliertem Restore-Test laut Ausführungsbericht in einer gemeinsamen
+Transaktion angewendet worden. Das Dashboard bestätigte alle zehn Versionen
+und Namen unabhängig. Laut Ausführungsbericht blieben 3.994 Datenzeilen
+erhalten (41 → 49 public-Tabellen, 38 → 48 Historieneinträge). Der
+[Nachweis im PR #79](https://github.com/schieskejulia-collab/petraplan/pull/79#issuecomment-8258007876)
+unterscheidet Bericht und direkte Verifikation. Keine Freigabe zur Produktion.
 
 ## Abnahme (offen, nicht als bestanden behaupten)
 

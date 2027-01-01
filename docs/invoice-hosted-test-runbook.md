@@ -28,8 +28,15 @@ wiederholbar. Beispielkonfiguration: `scripts/invoice-worker/.env.example`.
 
 - Node, Python, Java, PyMuPDF, Tesseract `eng`, Validator und gepinnte
   Regelressourcen müssen zur getesteten Installation passen.
-- KoSIT-Verzeichnis read-only unter `/opt/kosit` einbinden; es enthält
-  `validator.jar` und `config/scenarios.xml` einschließlich Regelressourcen.
+- Das Docker-Image lädt Validator und Regelressourcen beim Build aus dem
+  vorhandenen SHA-256-Manifest, verifiziert sie erneut und enthält sie unter
+  `/opt/kosit` (als root installiert, Worker läuft als `node`). Kein externes
+  Volume und keine Testrechnungen im Image. Build-Kontext: Repository-Root;
+  Dockerfile: `scripts/invoice-worker/Dockerfile`.
+- CI startet das Image ohne Mount, prüft XML und PDF und wiederholt den Test
+  mit 512 MiB RAM ohne zusätzlichen Swap und einem Warm-Request-Limit von
+  45 Sekunden. Dies ist ein Kapazitätstest auf dem CI-Host, **kein** Nachweis
+  für einen bestimmten Anbieter, CPU-Quota, Cold Start oder Live-Abnahme.
 - Ein frisch generiertes serverseitiges Worker-Token in Worker und API
   hinterlegen. Es gehört weder in Frontendvariablen noch in Git oder Logs.
 - API: `PETRAPLAN_INVOICE_WORKER_URL` und dasselbe

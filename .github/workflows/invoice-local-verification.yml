@@ -74,11 +74,10 @@ jobs:
           python scripts/verification/check-invoice-weclapp-rounding.py "$PETRAPLAN_INVOICE_FIXTURES/weclapp-rounding.pdf" \
             --kosit-jar "$PETRAPLAN_KOSIT_JAR" --scenarios "$PETRAPLAN_KOSIT_SCENARIOS" \
             --output "$GITHUB_WORKSPACE/.invoice-test-resources/weclapp-rounding-results.json"
-      - name: Build and exercise worker container
+      - name: Build and exercise standalone worker image (no resource mount)
         run: |
           docker build -f scripts/invoice-worker/Dockerfile -t petraplan-invoice-worker-test .
           docker run -d --name invoice-worker-test -p 127.0.0.1:8080:8080 \
-            --mount "type=bind,src=$GITHUB_WORKSPACE/.invoice-test-resources,dst=/opt/kosit,readonly" \
             -e PETRAPLAN_INVOICE_WORKER_TOKEN=isolated-ci-only \
             -e PETRAPLAN_PDF_TEST_UPLOADS=1 \
             petraplan-invoice-worker-test
@@ -88,6 +87,24 @@ jobs:
             docker logs invoice-worker-test
             exit 1
           fi
+      - name: Probe worker against a 512 MiB memory budget (warm requests)
+        run: |
+          docker rm -f invoice-worker-test
+          docker run -d --name invoice-worker-budget -p 127.0.0.1:8080:8080 \
+            --memory=512m --memory-swap=512m \
+            -e PETRAPLAN_INVOICE_WORKER_TOKEN=isolated-ci-only \
+            -e PETRAPLAN_PDF_TEST_UPLOADS=1 \
+            petraplan-invoice-worker-test
+          if ! PETRAPLAN_INVOICE_WORKER_URL=http://127.0.0.1:8080 \
+            PETRAPLAN_INVOICE_WORKER_TOKEN=isolated-ci-only \
+            PETRAPLAN_WORKER_PROBE_MAX_MS=45000 \
+            node scripts/verification/check-invoice-worker.mjs; then
+            docker logs invoice-worker-budget
+            docker inspect --format '{{ .State.OOMKilled }}' invoice-worker-budget
+            exit 1
+          fi
+          docker inspect --format 'OOM killed: {{ .State.OOMKilled }}' invoice-worker-budget
+          docker rm -f invoice-worker-budget
       - name: Save duplicate enforcement evidence
         if: always()
         uses: actions/upload-artifact@v4

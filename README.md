@@ -30,8 +30,12 @@ Freigaben an nachvollziehbare Entscheidungen. PetraPlan ist **nicht Mila**.
 Eigenständiges Hosting auf Netlify über `deployment/petraplan-standalone`.
 Die vorherige Integrationsbasis ist `integration/truth-chain-52-53-54`.
 Die öffentliche Northwind-Referenz sowie lokale Berichtsansichten sind
-zugänglich. Persistente APIs bleiben bis zur Schema- und Rollenabnahme
-gesperrt. Der Docker-Rechnungsworker ist noch nicht im Live-Betrieb.
+zugänglich. Am 01.01.2027 wurden nach Sicherung und Restore-Probe die zehn
+geprüften Migrationen angewendet; alle zehn Historieneinträge am Original
+wurden im Supabase-Dashboard unabhängig bestätigt. Persistente APIs bleiben
+bis zur Rollen- und Laufzeitabnahme gesperrt. Der Docker-Rechnungsworker ist
+für ein eigenständiges Image vorbereitet; sein Live-Betrieb ist noch nicht
+nachgewiesen. [Sicherungs- und Migrationsnachweis](https://github.com/schieskejulia-collab/petraplan/pull/79#issuecomment-8258007876).
 
 Kein Vercel-Upgrade erforderlich für diese Hostingstrecke. Die ursprüngliche
 Supabase-Datenbank bleibt erhalten. Der alte Projektentwurf ist als
