@@ -1,0 +1,23 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm ci --prefix frontend/mobile-app && VITE_PETRAPLAN_ORIGIN=\"$URL\" npm run build --prefix frontend/mobile-app"
+  publish = "frontend/mobile-app/dist"
+  environment = { NODE_VERSION = "24" }
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"

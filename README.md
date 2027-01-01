@@ -1,120 +1,43 @@
-Mila – Die Legacy‑Brücke (MVP)
+# PetraPlan – Die eigenständige Legacy-Brücke
 
-„Die ‚Mila – Legacy‑Brücke‘ soll die Lücke schließen, indem sie eine intelligente Schnittstelle zwischen alten und neuen Welten schafft.“
+PetraPlan liest Daten aus unterschiedlichen Systemen, hält Originale und
+Zuordnungen auseinander, prüft Belege und Regeln und bindet Änderungen bzw.
+Freigaben an nachvollziehbare Entscheidungen. PetraPlan ist **nicht Mila**.
 
----
+## Start
 
-📌 Überblick
+- **[PetraPlan öffnen](https://petraplan-bridge.netlify.app/)** – alle vorhandenen Oberflächen an einem Einstieg.
+- **[Projektlandkarte](docs/projektlandkarte.md)** – Module, Nachweise, Entwicklungszweige und Integrationsstand.
+- [Hosting und sichere Abnahme](docs/standalone-hosting.md) – Originaldatenbank, Worker, Rollen und Live-Tests.
 
-Mila ist eine KI‑gestützte Middleware, die Daten aus stabilen Legacy‑Systemen analysiert, strukturiert und automatisch in mobile Mini‑Apps überführt.
-Ziel: Legacy nutzen, ohne Legacy anfassen zu müssen.
+## Was gehört wohin?
 
-Viele KMU arbeiten mit Systemen, die zuverlässig laufen, aber:
+| Bereich | Einstieg |
+| --- | --- |
+| App, Aufträge, Fälle, Prüfberichte | [Frontend](frontend/mobile-app/) |
+| API, Herkunft, Prüf-/Freigabelogik | [API](api/) · [Services](api-server/src/services/) |
+| Quellen und Formatadapter | [Backend-Ingestion](backend/ingestion/) |
+| Referenzdaten | [Northwind](api-server/src/services/pinnedNorthwind.ts) |
+| E-Rechnung, KoSIT, PDF, OCR | [Rechnungsvertrag](docs/invoice-contract.md) · [Worker](scripts/invoice-worker/) |
+| Dubletten, Ausnahme, Freigabe | [Rechnungsteststrecke](docs/invoice-hosted-test-runbook.md) · [Dubletten](docs/invoice-duplicate-enforcement-design.md) |
+| TEI/XML, Quellenanker, Export | [Henoch-Adapter](docs/tei-snapshot-adapter.md) |
+| SAP, EDIFACT, N64, weitere Beweise | [Projektlandkarte](docs/projektlandkarte.md) |
+| Datenbankregeln | [Migrationen](supabase/migrations/) |
+| Wiederholbare Prüfungen | [Tests](tests/) · [Workflows](.github/workflows/) |
 
-• nicht mobil zugänglich sind
-• schwer integrierbar sind
-• kaum noch Entwickler haben
-• wertvolle Daten in Silos einschließen
+## Aktueller Betrieb
 
+Eigenständiges Hosting auf Netlify über `deployment/petraplan-standalone`.
+Die vorherige Integrationsbasis ist `integration/truth-chain-52-53-54`.
+Die öffentliche Northwind-Referenz sowie lokale Berichtsansichten sind
+zugänglich. Am 01.01.2027 wurden nach Sicherung und Restore-Probe die zehn
+geprüften Migrationen angewendet; alle zehn Historieneinträge am Original
+wurden im Supabase-Dashboard unabhängig bestätigt. Persistente APIs bleiben
+bis zur Rollen- und Laufzeitabnahme gesperrt. Der Docker-Rechnungsworker ist
+für ein eigenständiges Image vorbereitet; sein Live-Betrieb ist noch nicht
+nachgewiesen. [Sicherungs- und Migrationsnachweis](https://github.com/schieskejulia-collab/petraplan/pull/79#issuecomment-8258007876).
 
-Mila erschließt diesen verborgenen Wert und macht ihn mobil nutzbar.
-
----
-
-✨ Features (MVP)
-
-🔍 Daten-Ingestion & Interpretation
-
-• Upload von CSV, Excel, Textdateien oder Screenshots
-• KI erkennt Spalten, Muster, Beziehungen
-• Automatische Schema‑Erstellung
-• Kontext‑Erkennung (z. B. Schichtplan, Inventar, Kundenliste)
-
-
-📱 Mobile‑First App‑Generierung
-
-
-✏️ Einfache Daten‑Interaktion (MVP‑Erweiterung)
-
-• Basis‑Dateneingabe in der mobilen App
-• Speicherung in einer Zwischenschicht
-• Manueller CSV‑Export zurück ins Legacy‑System
-
-
----
-
-🧠 Architektur
-
-Legacy-Daten → KI-Analyse → Datenmodell → Mobile Mini-App
-
-
-Frontend
-
-• No‑Code/Low‑Code (Jotform Apps)
-
-
-Backend / Middleware
-
-• KI‑Services (OpenAI)
-• Integrationsplattform (Pipedream, Make, Zapier)
-
-
-Temporäre Datenbank
-
-• Airtable oder Google Sheets
-
-
----
-
-💼 Use Cases
-
-• Außendienst: Schichtpläne mobil einsehen
-• Lager: Bestände prüfen
-• Kundenservice: Kundendaten unterwegs abrufen
-• KMU: Alte Systeme mobil nutzbar machen, ohne Migration
-
-
----
-
-💰 Monetarisierung (MVP‑Phase)
-
-• Kostenlose Analyse: Upload + Potenzialbericht
-• Einmalzahlung: Synchronisation, mehrere Apps, erweiterte Automatisierungen, slles gesteuert mit einem Genehmigungs-hebel für volle kontrolle
-
-
----
-
-📈 Vorteile
-
-• Keine Änderungen am Legacy‑System
-• Schnell einsatzbereit
-• Kosteneffizient
-• Zukunftssicher erweiterbar
-
-📂 Projektstruktur
-
-/mila-legacy-bridge
-│
-├── /docs
-│   └── mvp-konzept.pdf
-│
-├── /backend
-│   └── ingestion/
-│   └── interpretation/
-│
-├── /frontend
-│   └── mobile-app/
-│
-├── /examples
-│   └── legacy-datasets/
-│
-└── README.md
-
-
-📚 Quellen
-
-„Die KI-Engine analysiert die hochgeladenen Daten, erkennt Muster, identifiziert Spaltenüberschriften…“
-„Basierend auf der KI-Interpretation generiert die ‚Mila – Legacy-Brücke‘ automatisch eine mobile App…“
-
-(Alle Referenzen stammen aus dem Originaldokument.)
-
+Kein Vercel-Upgrade erforderlich für diese Hostingstrecke. Die ursprüngliche
+Supabase-Datenbank bleibt erhalten. Der alte Projektentwurf ist als
+[historischer Projektentwurf](docs/history/initial-project-idea.md) archiviert,
+nicht Beschreibung des heutigen Funktionsstands.

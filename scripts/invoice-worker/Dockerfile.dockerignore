@@ -10,3 +10,7 @@
 !scripts/invoice-worker/
 !scripts/invoice-worker/protocol.mjs
 !scripts/invoice-worker/server.mjs
+!scripts/verification/
+!scripts/verification/prepare-invoice-resources.py
+!tests/
+!tests/invoice-resources.json

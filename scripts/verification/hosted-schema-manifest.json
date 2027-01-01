@@ -1,0 +1,65 @@
+{
+  "baseCommit": "e9c10290e3c50e88d48ce87e55415eefeedd834a",
+  "originalProject": "yxhllviostywckxoehgf",
+  "observedOn": "2026-12-31",
+  "historicalNameVersionDrift": [
+    {
+      "name": "chinch64_unresolved_semantic_claim_guard",
+      "observed": "20261002172434",
+      "repo": "20261002173000"
+    },
+    {
+      "name": "semantic_rule_governance",
+      "observed": "20261006145123",
+      "repo": "20261006121534"
+    },
+    {
+      "name": "claim_check_requirements",
+      "observed": "20261006145130",
+      "repo": "20261006125308"
+    }
+  ],
+  "status": "candidate-only; definition equivalence and isolated schema rehearsal required; no production migration",
+  "migrationCandidates": [
+    {
+      "path": "supabase/migrations/20261019100500_semantic_rule_case_release_guard.sql",
+      "gitBlobSha": "052009562645ae5d953f7488235e5309545f66ab"
+    },
+    {
+      "path": "supabase/migrations/20261026161308_release_history_integrity_guard.sql",
+      "gitBlobSha": "3d7ac38cbce41c61df736f0e88b7f446bcad6de6"
+    },
+    {
+      "path": "supabase/migrations/20261026162914_atomic_review_and_revocation.sql",
+      "gitBlobSha": "5e9c0c19bc6627d788c91cd2d69ef8b239300171"
+    },
+    {
+      "path": "supabase/migrations/20261026171407_trusted_source_evidence.sql",
+      "gitBlobSha": "d9ba52d56b97ff77fcc8863f51fa5cbc387a0084"
+    },
+    {
+      "path": "supabase/migrations/20261110183407_candidate_validation_freshness.sql",
+      "gitBlobSha": "ab6fa70a600a83ebd862cb8025ee91e162a24848"
+    },
+    {
+      "path": "supabase/migrations/20261117100000_invoice_case_evidence.sql",
+      "gitBlobSha": "01ce00caf2be04d8d93f25d6a007d318ba042bc8"
+    },
+    {
+      "path": "supabase/migrations/20261117210000_invoice_pdf_exceptions.sql",
+      "gitBlobSha": "b38365973cf0fd97a6ae5de3688b28d7b70251d1"
+    },
+    {
+      "path": "supabase/migrations/20261128040000_invoice_duplicate_read.sql",
+      "gitBlobSha": "fa62cd4329d6dcc6d57d90272a516304228f6e6b"
+    },
+    {
+      "path": "supabase/migrations/20261128050000_invoice_duplicate_decisions.sql",
+      "gitBlobSha": "f48ee71f9ecf203be8cd6781726ca7c877e094c2"
+    },
+    {
+      "path": "supabase/migrations/20261128051000_invoice_duplicate_release_guard.sql",
+      "gitBlobSha": "a1db79bcaa7d7ee54ddc0e955904458a67ea7c81"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def prepare(destination, verify_only=False):
+def prepare(destination, verify_only=False, runtime_only=False):
     manifest = json.loads((ROOT / "tests/invoice-resources.json").read_text())
     destination.mkdir(parents=True, exist_ok=True)
 
@@ -38,20 +38,23 @@ def prepare(destination, verify_only=False):
         file = config / item["path"]
         if not file.is_file() or sha256(file.read_bytes()).hexdigest() != item["sha256"]:
             raise ValueError(f"Configuration mismatch: {item['path']}")
-    for item in manifest["inputs"]:
-        download(item, destination / "inputs" / item["filename"])
-    for item in manifest.get("peppol", []):
-        download(item, destination / "peppol" / item["path"])
+    if not runtime_only:
+        for item in manifest["inputs"]:
+            download(item, destination / "inputs" / item["filename"])
+        for item in manifest.get("peppol", []):
+            download(item, destination / "peppol" / item["path"])
     print(json.dumps({"jar": str(destination / "validator.jar"),
                       "scenarios": str(config / "scenarios.xml"),
-                      "inputs": str(destination / "inputs"),
+                      "inputs": None if runtime_only else str(destination / "inputs"),
                       "verifiedConfigurationFiles": len(manifest["configuration"]["files"]),
-                      "verifiedInputs": len(manifest["inputs"])}, indent=2))
+                      "verifiedInputs": 0 if runtime_only else len(manifest["inputs"])}, indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--runtime-only", action="store_true",
+                        help="Prepare only the hash-pinned validator and configuration, never test inputs.")
     args = parser.parse_args()
-    prepare(args.destination.resolve(), args.verify_only)
+    prepare(args.destination.resolve(), args.verify_only, args.runtime_only)

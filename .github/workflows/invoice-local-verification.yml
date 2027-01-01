@@ -74,11 +74,10 @@ jobs:
           python scripts/verification/check-invoice-weclapp-rounding.py "$PETRAPLAN_INVOICE_FIXTURES/weclapp-rounding.pdf" \
             --kosit-jar "$PETRAPLAN_KOSIT_JAR" --scenarios "$PETRAPLAN_KOSIT_SCENARIOS" \
             --output "$GITHUB_WORKSPACE/.invoice-test-resources/weclapp-rounding-results.json"
-      - name: Build and exercise worker container
+      - name: Build and exercise standalone worker image (no resource mount)
         run: |
           docker build -f scripts/invoice-worker/Dockerfile -t petraplan-invoice-worker-test .
           docker run -d --name invoice-worker-test -p 127.0.0.1:8080:8080 \
-            --mount "type=bind,src=$GITHUB_WORKSPACE/.invoice-test-resources,dst=/opt/kosit,readonly" \
             -e PETRAPLAN_INVOICE_WORKER_TOKEN=isolated-ci-only \
             -e PETRAPLAN_PDF_TEST_UPLOADS=1 \
             petraplan-invoice-worker-test
@@ -88,6 +87,30 @@ jobs:
             docker logs invoice-worker-test
             exit 1
           fi
+      # Capacity is an explicit gate, not a skipped functional check.
+      # The earlier 512 MiB / no-swap probe failed on XML:
+      # https://github.com/schieskejulia-collab/petraplan/actions/runs/53084701479
+      # Test a bounded larger candidate without weakening any invoice assertion.
+      - name: Probe worker with 1 GiB RAM and 1 CPU (warm requests)
+        run: |
+          docker rm -f invoice-worker-test
+          docker run -d --name invoice-worker-budget -p 127.0.0.1:8080:8080 \
+            --memory=1g --memory-swap=1g --cpus=1 \
+            -e PETRAPLAN_INVOICE_WORKER_TOKEN=isolated-ci-only \
+            -e PETRAPLAN_PDF_TEST_UPLOADS=1 \
+            petraplan-invoice-worker-test
+          collect_worker_evidence() {
+            docker inspect --format 'Memory={{.HostConfig.Memory}} MemorySwap={{.HostConfig.MemorySwap}} NanoCpus={{.HostConfig.NanoCpus}} OOMKilled={{.State.OOMKilled}}' invoice-worker-budget || true
+            # A Java child can exhaust the cgroup without killing PID 1.
+            docker exec invoice-worker-budget sh -c 'for f in memory.peak memory.events cpu.stat; do printf "%s\n" "$f"; cat "/sys/fs/cgroup/$f" 2>/dev/null || true; done' || true
+            docker logs invoice-worker-budget || true
+            docker rm -f invoice-worker-budget || true
+          }
+          trap collect_worker_evidence EXIT
+          PETRAPLAN_INVOICE_WORKER_URL=http://127.0.0.1:8080 \
+            PETRAPLAN_INVOICE_WORKER_TOKEN=isolated-ci-only \
+            PETRAPLAN_WORKER_PROBE_MAX_MS=45000 \
+            node scripts/verification/check-invoice-worker.mjs
       - name: Save duplicate enforcement evidence
         if: always()
         uses: actions/upload-artifact@v4

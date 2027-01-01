@@ -1,0 +1,42 @@
+name: Standalone PetraPlan hosting proof
+on:
+  pull_request:
+  push:
+    branches: ['deployment/petraplan-standalone']
+permissions:
+  contents: read
+jobs:
+  adapter-and-pinned-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test scripts/hosting/http-adapter.test.mjs
+      - run: node scripts/verification/verify-hosted-manifest.mjs
+      - run: npm ci
+      - run: npm ci --prefix frontend/mobile-app
+      - name: Build original frontend with stable test origin
+        run: VITE_PETRAPLAN_ORIGIN=https://petraplan.example.test npm run build --prefix frontend/mobile-app
+      - name: Bundle existing APIs (no service secrets)
+        run: |
+          ./frontend/mobile-app/node_modules/.bin/esbuild netlify/functions/petraplan.mts --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=.hosted-bundle.mjs
+      - name: Execute original pinned Northwind and verify locked DB path
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import handle from './.hosted-bundle.mjs';
+          const origin='https://petraplan.example.test';
+          const result=await handle(new Request(origin+'/api/northwind?limit=1'));
+          assert.equal(result.status,200);
+          const data=await result.json();
+          assert.equal(data.summary.orders,830);
+          assert.equal(data.summary.orderDetails,2155);
+          assert.equal(data.summary.customers,91);
+          assert.equal(data.items.length,1);
+          const detail=await handle(new Request(origin+'/api/northwind/'+data.items[0].orderId));
+          assert.equal(detail.status,200);
+          assert.equal((await handle(new Request(origin+'/api/cases'))).status,503);
+          console.log('Original pinned Northwind proof passed; DB writes disabled.');
+          JS
