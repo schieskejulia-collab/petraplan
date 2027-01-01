@@ -65,3 +65,89 @@ class InvoicePdfRenderedTest(unittest.TestCase):
                 self.assertEqual(xml, original)
                 self.assertEqual(comparison["status"], status)
                 self.assertEqual([item["amount"] for item in comparison["candidates"]], amounts)
+
+
+class SharedHybridParserTest(unittest.TestCase):
+    def test_exact_legacy_shape_and_opt_in_currency_and_iban(self):
+        from backend.ingestion.invoice_pdf import visible_ibans
+        scan = tsv([(20, [("Zahlbetrag", 10, 70), ("104,90", 160, 45), ("EUR", 210, 30)]),
+                    (60, [("IBAN:", 10, 35), ("DE89370400440532013000", 60, 200)])])
+        self.assertEqual(visible_amount(scan, 2), [{"page": 2, "amount": "104.90"}])
+        self.assertEqual(visible_amount(scan, 2, include_currency=True),
+                         [{"page": 2, "amount": "104.90", "currency": "EUR"}])
+        self.assertEqual(visible_ibans(scan, 2), [{"page": 2, "iban": "DE89370400440532013000"}])
+
+    def test_missing_pdfa_validator_never_accepts(self):
+        from backend.ingestion.hybrid_pdf import verify_pdfa
+        result = verify_pdfa(b"%PDF-synthetic", None)
+        self.assertIs(result["accepted"], False)
+        self.assertEqual(result["code"], "PDFA_VALIDATOR_NOT_CONFIGURED")
+
+    def test_hybrid_mode_never_implicitly_activates_from_legacy_entry_point(self):
+        from unittest.mock import patch
+        from backend.ingestion.invoice_pdf import inspect_hybrid
+        with patch("backend.ingestion.invoice_pdf.inspect") as parser:
+            inspect_hybrid(b"%PDF-synthetic")
+            parser.assert_called_once_with(b"%PDF-synthetic", hybrid=True)
+
+
+@unittest.skipUnless(os.environ.get("PETRAPLAN_HYBRID_FIXTURES"),
+                     "Requires the archived hash-pinned synthetic Mila PDFs and Tesseract")
+class SharedHybridFixtureTest(unittest.TestCase):
+    def test_original_mila_hybrid_cases_and_legacy_evidence_contract(self):
+        import json
+        from hashlib import sha256
+        from backend.ingestion.invoice import InvoiceInputError, project_invoice
+        from backend.ingestion.invoice_pdf import inspect_hybrid
+        from backend.ingestion.hybrid_pdf import check_container
+        directory = Path(os.environ["PETRAPLAN_HYBRID_FIXTURES"])
+        # Digest pins are from the original Mila V0.5 synthetic proof set.
+        pins = json.loads((Path(__file__).parent / "fixtures" / "hybrid-pins.json").read_text())
+        cases = {
+            "valid-xrechnung": ("NEEDS_VISUAL_CONFIRMATION", "MATCHED", None),
+            "valid-facturx-en16931": ("NEEDS_VISUAL_CONFIRMATION", "MATCHED", None),
+            "visible-amount-conflict": ("DIFFERENT", "BLOCKED", "HYBRID_VISIBLE_PAYABLE_UNCLEAR_OR_DIFFERENT"),
+            "visible-bank-conflict": ("NEEDS_VISUAL_CONFIRMATION", "BLOCKED", "HYBRID_VISIBLE_IBAN_UNCLEAR_OR_DIFFERENT"),
+            "metadata-name-conflict": ("NEEDS_VISUAL_CONFIRMATION", "BLOCKED", "HYBRID_XMP_CONFLICT"),
+            "ordinary-pdf-with-xml": ("NEEDS_VISUAL_CONFIRMATION", "BLOCKED", "HYBRID_CONTAINER_UNSUPPORTED"),
+            "no-association": ("NEEDS_VISUAL_CONFIRMATION", "BLOCKED", "HYBRID_CONTAINER_UNSUPPORTED"),
+            "ambiguous-amount": ("NOT_COMPARABLE", "BLOCKED", "HYBRID_VISIBLE_PAYABLE_UNCLEAR_OR_DIFFERENT"),
+            "duplicate-attachment": None,
+            "no-xml": None,
+        }
+        self.assertEqual(set(pins), {key+".pdf" for key in cases})
+        for name, expected in cases.items():
+            with self.subTest(case=name):
+                filename = name + ".pdf"
+                pdf = (directory / filename).read_bytes()
+                self.assertEqual(sha256(pdf).hexdigest(), pins[filename])
+                if expected is None:
+                    with self.assertRaises(InvoiceInputError):
+                        inspect_hybrid(pdf)
+                    continue
+                xml, observation = inspect_hybrid(pdf)
+                self.assertEqual(observation["status"], expected[0])
+                self.assertEqual(observation["xmlSha256"], sha256(xml).hexdigest())
+                hybrid = check_container(pdf, xml, project_invoice(xml), observation)
+                self.assertEqual(hybrid["status"], expected[1])
+                if expected[2]:
+                    self.assertIn(expected[2], hybrid["codes"])
+                else:
+                    self.assertEqual(hybrid["codes"], [])
+                if name == "valid-facturx-en16931":
+                    # Legacy-compatible fixture with the exact archived XML bytes.
+                    # The older path deliberately does not claim PDF/A/IBAN compliance.
+                    import fitz
+                    with fitz.open() as document:
+                        page = document.new_page()
+                        page.insert_text((72, 100), "Zahlbetrag: " + observation["xmlPayable"] + " EUR", fontsize=24)
+                        document.embfile_add("factur-x.xml", xml)
+                        reduced_pdf = document.tobytes()
+                    original_xml, legacy = inspect(reduced_pdf)
+                    self.assertEqual(original_xml, xml)
+                    self.assertEqual(legacy["status"], "NEEDS_VISUAL_CONFIRMATION")
+                    self.assertEqual(set(legacy), {"pdfSha256","method","pages","status","xmlPayable","candidates"})
+                    self.assertTrue(all(set(c) == {"page","amount"} for c in legacy["candidates"]))
+                if name == "valid-xrechnung":
+                    with self.assertRaises(InvoiceInputError):
+                        inspect(pdf)
