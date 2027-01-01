@@ -1,0 +1,68 @@
+# Existing industry adapters — joint fixture acceptance (2027-01-01)
+
+Branch is based on the shared-runtime PetraPlan candidate. This restores 26
+existing files, byte-identical to their archived Git objects. No production route,
+new ERP client, source write, authenticated source, database schema, tenant scope
+or release behavior is added. Only the common local fixture harness and an
+additional negative boundary test are new. No API credentials, real customer
+invoices or production data used.
+
+- SAP: original catalogue, read-only snapshot adapter, coverage/receipt proof,
+  existing opt-in position reverse check and constructed/synthetic fixtures.
+  The position-check branch's exact snapshot adapter already contained the
+  additional opt-in field. Using main's earlier adapter failed the original
+  regression. Restored the matching existing version, not a new calculation.
+- EDIFACT: StinoDino's original limited ORDERS D96A inspector, handoff,
+  hash-addressed proof bundle, and real claim-draft negative boundary test.
+  The broader historical checkpoint/cross-format/revision set remains on its
+  original branch; the restored README refers to that older full set.
+- Both sources now run in one local test suite against PetraPlan's existing
+  adapter contract and source-observation policy. An unauthenticated fixture
+  hash is not source identity, a candidate is not confirmed, and catalogue
+  metadata is not semantic evidence. No canonical record, fabricated
+  source_address_id, automatic arithmetic release or production claim.
+
+Run with Node 24:
+```sh
+node scripts/verification/run-industry-fixture-proof.mjs
+```
+Observed: 142 tests passed, zero failures, including the actual existing
+claim builder rejecting StinoDino's unconfirmed candidate. This invokes the
+real original runtime code via Node's TypeScript stripping, not a full
+TypeScript application compile; run normal repo typecheck/build separately.
+Generated .bridge-test-build stays ignored and is not another source.
+
+Next gate: independently verifiable source identity and authorized immutable
+snapshot/address creation; apply existing confirmation gates. SAP sandbox
+transport/pricing and extended EDIFACT checkpoint/revision proof remain in
+their original branches and have not yet been connected to the hosted UI.
+The invoice worker CI and these fixture checks are different evidence.
+
+| Restored original path | Source commit (prefix) | Blob (prefix) |
+| --- | --- | --- |
+| `frontend/mobile-app/src/lib/bridge-sap-catalogue-v1.ts` | `147a8c1d182e` | `390b581ad952` |
+| `frontend/mobile-app/src/lib/bridge-sap-coverage-proof.ts` | `147a8c1d182e` | `10bd862e6f72` |
+| `frontend/mobile-app/src/lib/bridge-sap-snapshot-adapter.ts` | `22d84ffbe0aa` | `967cd29e89e6` |
+| `frontend/mobile-app/tests/bridge-sap-coverage-proof.test.mjs` | `147a8c1d182e` | `ac14bddd6d41` |
+| `frontend/mobile-app/tests/bridge-sap-snapshot-adapter.test.mjs` | `147a8c1d182e` | `5b0929f3e722` |
+| `frontend/mobile-app/tests/fixtures/sap/README.md` | `147a8c1d182e` | `c469b0386f17` |
+| `frontend/mobile-app/tests/fixtures/sap/constructed-expanded-order.json` | `147a8c1d182e` | `69aef63b8960` |
+| `frontend/mobile-app/tests/fixtures/sap/synthetic-A-SalesOrder.json` | `147a8c1d182e` | `e043b534f800` |
+| `frontend/mobile-app/tests/fixtures/sap/synthetic-A-SalesOrderItem.json` | `147a8c1d182e` | `3f998b393dfb` |
+| `docs/sap-coverage-proof-implementation.md` | `147a8c1d182e` | `f881971197bc` |
+| `docs/sap-item-coverage-contract.md` | `147a8c1d182e` | `6f009128f80f` |
+| `docs/sap-embedded-items.md` | `147a8c1d182e` | `46ec9532d8e4` |
+| `frontend/mobile-app/src/lib/bridge-sap-position-check.ts` | `22d84ffbe0aa` | `44f0c675d1b8` |
+| `frontend/mobile-app/tests/bridge-sap-position-check.test.mjs` | `22d84ffbe0aa` | `787c623bbb83` |
+| `docs/sap-position-arithmetic-check.md` | `22d84ffbe0aa` | `220709e30a98` |
+| `tests/edifact/README.md` | `e845de5fb13b` | `7d44867e204c` |
+| `tests/edifact/CLAIM_EVIDENCE_BOUNDARY.md` | `e845de5fb13b` | `a9dc67865612` |
+| `tests/edifact/stinodino-entry.mjs` | `e845de5fb13b` | `1101965dabf5` |
+| `tests/edifact/stinodino-entry.test.mjs` | `e845de5fb13b` | `cfade27de2a5` |
+| `tests/edifact/stinodino-bridge-handoff.mjs` | `e845de5fb13b` | `51a0fdc6ef13` |
+| `tests/edifact/stinodino-bridge-handoff.test.mjs` | `e845de5fb13b` | `5f546fcaaaed` |
+| `tests/edifact/stinodino-math-evidence-gates.test.mjs` | `e845de5fb13b` | `ed315138e347` |
+| `tests/edifact/fixtures/orders-d96a-synthetic.edi` | `e845de5fb13b` | `ab2e11f56906` |
+| `tests/edifact/stinodino-proof-bundle.mjs` | `e845de5fb13b` | `30e57e5ede3f` |
+| `tests/edifact/stinodino-proof-bundle.test.mjs` | `e845de5fb13b` | `4e7897490bc0` |
+| `api-server/src/services/stinodinoClaimBoundary.test.ts` | `e845de5fb13b` | `d713faa126a2` |

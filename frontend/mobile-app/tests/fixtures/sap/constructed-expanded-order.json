@@ -1,0 +1,35 @@
+{
+  "d": {
+    "results": [
+      {
+        "SalesOrder": "1",
+        "SoldToParty": "TEST-CUST",
+        "SalesOrderDate": "/Date(0)/",
+        "TotalNetAmount": "12.50",
+        "TransactionCurrency": "EUR",
+        "OverallSDProcessStatus": "A",
+        "to_Item": {
+          "results": [
+            {
+              "SalesOrder": "1",
+              "SalesOrderItem": "10",
+              "Material": "TEST-MAT",
+              "RequestedQuantity": "2",
+              "RequestedQuantityUnit": "PC",
+              "RequestedQuantitySAPUnit": "ST",
+              "RequestedQuantityISOUnit": "PCE",
+              "NetAmount": "12.50",
+              "TransactionCurrency": "EUR",
+              "SDProcessStatus": "A",
+              "__metadata": {
+                "type": "API_SALES_ORDER_SRV.A_SalesOrderItemType"
+              },
+              "YY1_TestFlag_SDI": "0",
+              "YY1_TestNote_SDI": "constructed fixture"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
