@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "browser:prepare": "npm ci --prefix ../../scripts/browser-tabular --ignore-scripts --no-audit --no-fund && python3 ../../scripts/browser-tabular/stage_runtime.py",
+    "predev": "npm run browser:prepare",
+    "prebuild": "npm run browser:prepare",
     "build": "vite build",
     "start": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit"

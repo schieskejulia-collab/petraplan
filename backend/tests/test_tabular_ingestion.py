@@ -89,6 +89,18 @@ class TabularIntakeTests(unittest.TestCase):
         self.assertEqual(len(sheet['preview']),20)
         self.assertTrue(sheet['previewTruncated'])
 
+    def test_preview_budget_bounds_serialized_observations(self):
+        # Repeated wide text would otherwise produce a large JSON preview.
+        raw = ("x"*30000 + "," + "y"*30000 + "\n")*5
+        report = ingest_file(self.put("wide-preview.csv",raw.encode()))
+        sheet=report["sheets"][0]
+        self.assertEqual(sheet["rowCount"],5)
+        self.assertEqual(sheet["cellCount"],10)
+        self.assertTrue(sheet["previewBudgetReached"])
+        self.assertTrue(sheet["previewTruncated"])
+        self.assertLessEqual(len(json.dumps(sheet["preview"],ensure_ascii=True)),65536)
+        self.gate_is_closed(report)
+
     def test_workbook_observes_multiple_sheets_and_never_evaluates_formulas(self):
         data = self.workbook()
         p = self.put('sample.xlsx',data)

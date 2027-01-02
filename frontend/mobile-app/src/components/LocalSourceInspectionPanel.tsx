@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import TabularInspectionPanel from './TabularInspectionPanel';
 import { checkLocalSourceSize, inspectLocalSource, type LocalSourceInspection, type LocalSourceKind } from '@/lib/bridge-local-source-intake';
 
 const display = (value: unknown) => {
@@ -6,8 +7,8 @@ const display = (value: unknown) => {
   return text.length > 300 ? text.slice(0, 300) + '…' : text;
 };
 
-export default function LocalSourceInspectionPanel({ openReports }: { openReports: () => void }) {
-  const [kind, setKind] = useState<LocalSourceKind>('sap');
+export default function LocalSourceInspectionPanel({ openReports, industry }: { openReports: () => void; industry:string }) {
+  const [kind, setKind] = useState<LocalSourceKind|'tabular'>('sap');
   const [file, setFile] = useState<File | null>(null);
   const [items, setItems] = useState<File | null>(null);
   const [result, setResult] = useState<LocalSourceInspection | null>(null);
@@ -25,7 +26,7 @@ export default function LocalSourceInspectionPanel({ openReports }: { openReport
   };
 
   const inspect = async () => {
-    if (!file || busy) return;
+    if (!file || busy || kind==='tabular') return;
     const run = ++generation.current;
     setResult(null); setError(null); setBusy(true);
     try {
@@ -49,12 +50,13 @@ export default function LocalSourceInspectionPanel({ openReports }: { openReport
       <p className="mt-1 text-sm text-muted-foreground">Testexporte auf diesem Gerät lesen, ohne Upload, Live-Verbindung oder Fallanlage.</p>
     </div>
     <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quellformat">
-      {(['sap', 'edifact'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value}
+      {(['sap', 'edifact', 'tabular'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value}
         onClick={() => { if (kind !== value) { reset(); setKind(value); } }}
         className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold ${kind === value ? 'bg-foreground text-background' : 'bg-background'}`}>
-        {value === 'sap' ? 'SAP OData V2' : 'EDIFACT ORDERS'}
+        {value === 'sap' ? 'SAP OData V2' : value==='edifact'?'EDIFACT ORDERS':'CSV / TXT / XLSX'}
       </button>)}
     </div>
+    {kind==='tabular'?<TabularInspectionPanel key={industry} industry={industry}/>:<>
     <div className="space-y-3" key={inputVersion}>
       <label className="block text-sm font-medium">
         {kind === 'sap' ? 'Auftragsköpfe / A_SalesOrder (.json)' : 'Einzelne ORDERS D96A-Nachricht (.edi, .txt)'}
@@ -115,6 +117,7 @@ export default function LocalSourceInspectionPanel({ openReports }: { openReport
       </details>
       <p className="text-xs text-muted-foreground">Nur diese lokale Vorprüfung. Die Datei wird nicht in einer Fallakte gespeichert. Erst verifizierte Quelle und bestätigte fachliche Zuordnung erlauben weitere Schritte.</p>
     </div>}
+    </>}
     <button type="button" className="text-sm font-medium underline underline-offset-2" onClick={openReports}>Vorhandenen archivierten SAP-Prüfbericht öffnen</button>
   </section>;
 }

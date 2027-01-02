@@ -19,6 +19,11 @@ on:
       - 'frontend/mobile-app/src/lib/bridge-edifact/**'
       - 'frontend/mobile-app/src/components/LocalSourceInspectionPanel.tsx'
       - 'frontend/mobile-app/src/components/IndustrySourceGuide.tsx'
+      - 'frontend/mobile-app/src/components/TabularInspectionPanel.tsx'
+      - 'frontend/mobile-app/src/lib/bridge-tabular-browser.ts'
+      - 'frontend/mobile-app/package.json'
+      - 'scripts/browser-tabular/**'
+      - 'tests/browser/test_tabular_worker.py'
       - 'frontend/mobile-app/src/lib/industry-catalog.generated.json'
       - 'frontend/mobile-app/src/pages/HomePage.tsx'
       - 'python-backend/app/industry.py'
@@ -48,6 +53,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm ci
       - run: npm run build
       - run: npm ci --prefix frontend/mobile-app
@@ -59,9 +67,6 @@ jobs:
       - name: Restore and check existing branch adapter fixture proof
         run: node scripts/verification/run-industry-fixture-proof.mjs
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Original industry profiles and shared local tabular gate
         run: |
           python scripts/verification/generate-industry-catalog.py --check
@@ -78,6 +83,8 @@ jobs:
           const {default:chromium}=await import(process.env.RUNNER_TEMP+'/browser-runtime/node_modules/@sparticuz/chromium/build/index.js');
           console.log('PETRAPLAN_CHROMIUM_PATH='+await chromium.executablePath());
           JS
+      - name: Exact browser/native table report parity with the staged runtime
+        run: python -m tests.browser.test_tabular_worker
       - name: Real local browser source page with no production connection
         run: python tests/browser/test_local_source_intake.py
 

@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'wouter';
 import catalogue from '@/lib/industry-catalog.generated.json';
 
 /** Existing industry catalogue, explicit human context only. No API calls,
  * capability inference, permissions, source selection or persistence. */
-export default function IndustrySourceGuide() {
-  const [selected, setSelected] = useState('');
+export default function IndustrySourceGuide({selected,setSelected}:{selected:string;setSelected:(id:string)=>void}) {
   const industry = catalogue.industries.find(item => item.id === selected);
   return (
     <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm" aria-labelledby="industry-source-title">
@@ -41,7 +39,7 @@ export default function IndustrySourceGuide() {
         </Link>
         <div className="rounded-lg border p-3">
           <strong>Tabellen · CSV / TXT / XLSX</strong>
-          <p className="mt-1 text-xs text-muted-foreground">Gemeinsame lokale Entwicklerprüfung. Noch kein Browser-Upload oder Live-Anschluss.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Unten lokal im Browser prüfen. Kein Datei-Upload, kein Live-Anschluss.</p>
         </div>
       </div>
     </section>

@@ -16,8 +16,7 @@ wirklichen Datenwege mit deren Grenzen. Sie benutzt die unveränderten
 SAP-/EDIFACT-Adapter, Northwind/Auftragsübersetzer und den bereits vorhandenen
 geschützten Rechnungseingang. Keine neue Route oder Serverzuordnung,
 kein automatischer Aufruf von /api/industry, kein Upload durch die Auswahl,
-keine persistente Branchenzuordnung. CSV/TXT/XLSX sind dort ausdrücklich
-als lokale Entwicklerprüfung markiert, nicht als Browserimport.
+keine persistente Branchenzuordnung. CSV/TXT/XLSX waren in diesem ersten Schritt ausdrücklich als lokale Entwicklerprüfung markiert. Der nachfolgende Abschnitt beschreibt die browserfähige Weiterführung.
 
 Der ursprüngliche lokale Einstieg `backend/ingestion_main.py` war nicht
 ausführbar: `load_excel.py` hatte eine ungültige Funktionsdefinition,
@@ -68,6 +67,61 @@ Die bestehenden CI-, Browser- und Datenbank-Gegenproben bleiben aktiv;
 nur der einmalige SAP-Live-Lauf beim Erstellen des Integrationsbranches
 ist nicht erneut auszuführen.
 
-Nächste Voraussetzung für Browser-CSV/XLSX: geprüfter lokaler/isolierter
-Ausführungspfad, ohne neue Tabellenparser im Client. Keine Freischaltung
-persistenter APIs, Migration, Produktionsbereitstellung oder Zusatzkosten.
+## Zweiter Schritt: dieselbe Python-Implementierung im Browser
+
+Die vorhandene Quellenkarte nutzt jetzt eine dritte Formatwahl
+CSV / TXT / XLSX. Die Branchenwahl wird als unverbindlicher Kontext
+an denselben lokalen Python-Importer übergeben. Neue Branche, Leeren,
+Abbrechen oder Verlassen des Panels beenden den Worker und löschen die
+angezeigte Beobachtung. Kein serverseitiger Upload, kein API-Aufruf für
+die Datei und keine lokale dauerhafte Ablage.
+
+Der Build legt eine **gehashte, selbst gehostete Laufzeit** in
+`frontend/mobile-app/public/tabular-runtime/314.0.8/` ab:
+- gepinntes Pyodide 314.0.8 über separate npm-Lockdatei; gepinnte
+  OpenPyXL- und et-xmlfile-Wheels mit SHA-256 im bestehenden
+  Requirements-Vertrag;
+- exakt die sechs bestehenden Projektdateien aus dem Importpfad
+  (Einstieg, vier Module und generierter Branchenkatalog) und die
+  zwei unveränderten Wheel-Inhalte in einem ZIP; Build-Manifest
+  listet die Dateihashes. Keine Kopie von Server- oder KI-Code,
+  keine Schlüssel, keine Original- oder Kundendaten.
+- der Interpreter wird erst bei ausdrücklichem Start geladen
+  (rund 14 MB statische Laufzeitdaten). Nur dieser Code wird von
+  der eigenen App heruntergeladen; ausgewählte Datei und Kontext
+  gehen ausschließlich in einen eigenen lokalen Web Worker.
+  Die Python-Datei existiert nur im flüchtigen Worker-Dateisystem.
+  Nach Abschluss/Abbruch wird der Worker beendet.
+- SHA-256 der Eingangsbytes wird zusätzlich im Browser unabhängig
+  berechnet; angezeigte Ergebnisdaten müssen exakt dieselbe
+  Prüfsumme, Dateigröße, Format, Kontext und gesperrte Flags enthalten.
+
+Kein zweiter CSV- oder Excel-Parser. Eine gemeinsame zusätzliche
+Vorschaugrenze von 64 KiB JSON pro Blatt schützt beide Laufzeiten
+auch vor stark expandierenden/breit formatierten Zellen. Vollständige
+Zeilen-/Zellzählung bleibt im Bericht; nur Vorschau darf auslaufen.
+Die Browseranzeige blättert die Spalten und begrenzt die sichtbaren
+Feldtexte. Kein fachlich interpretierter Preis, kein Formelausführen,
+keine bestätigte Quellenidentität; alte .xls/.xlsm weiterhin abgelehnt.
+
+```sh
+npm ci --prefix frontend/mobile-app
+npm run build --prefix frontend/mobile-app
+# oder npm run dev --prefix frontend/mobile-app (gleiche Build-Vorbereitung)
+python -m tests.browser.test_tabular_worker
+python tests/browser/test_local_source_intake.py
+```
+
+Der Browser-Gegenversuch vergleicht den **vollständigen** nativen
+Python-Bericht mit dem tatsächlichen WebAssembly-Ausgang für CSV,
+TXT und XLSX; prüft Originalbytes/Asset-Hashes, blockierte Dateien
+und ausschließlich same-origin GET der Laufzeitressourcen.
+Die mobile Browserprüfung übt die vorhandene React-Seite einschließlich
+Branchenwechsel, Tabellenwahl, Abbruch, ausbleibende Fallanlage und
+schmalen Ansichten aus. Dies ist ein Test in Chromium, keine Abnahme
+auf einem physischen iPhone bzw. Safari, keine vollständige
+Endpoint-/Browser-Sicherheitsauditierung. Die statischen Komponenten
+sind bei einer späteren Webbereitstellung als App-Code für die Clients
+abrufbar; sie enthalten keine privaten Testbelege oder Servergeheimnisse.
+Keine Netzverbindung zu Kundenquellen, Freischaltung persistenter
+APIs, Migration, Produktionsbereitstellung oder neue Hostingkosten.

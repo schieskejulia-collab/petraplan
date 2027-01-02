@@ -2,6 +2,8 @@
 No production server, credentials, database or external requests are needed.
 """
 import hashlib
+from io import BytesIO
+from openpyxl import Workbook
 import os
 from pathlib import Path
 import subprocess
@@ -69,7 +71,7 @@ def main():
             profiles.select_option("")
             expect(guide.get_by_role("link", name="Aufträge · Northwind / manuell")).to_have_attribute("href", "/translator")
             expect(guide.get_by_role("link", name="Rechnungen · XML / PDF")).to_have_attribute("href", "/cases")
-            expect(guide.get_by_text("Noch kein Browser-Upload oder Live-Anschluss.", exact=False)).to_be_visible()
+            expect(guide.get_by_text("Unten lokal im Browser prüfen. Kein Datei-Upload, kein Live-Anschluss.", exact=True)).to_be_visible()
             print("PASS industry catalogue: 10 selectable original profiles, existing routes, no new requests or storage")
             panel.get_by_label("Auftragsköpfe / A_SalesOrder (.json)").set_input_files(SAP)
             panel.get_by_role("button", name="Vorprüfung starten").click()
@@ -101,6 +103,70 @@ def main():
                 page.set_viewport_size({"width":width,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"horizontal overflow {width}"
             print("PASS EDIFACT: exact hash, malformed source blocked, reset, no upload/API mutation or localStorage persistence")
+            assert not [r for r in during if "/tabular-runtime/" in r[1]], "Interpreter loaded before explicit request"
+            profiles.select_option("handwerk")
+            panel.get_by_role("button", name="CSV / TXT / XLSX", exact=True).click()
+            data=b'ID;ID;Amount\r\n001024;NA;"1.250,50"\r\n'
+            panel.get_by_label("Tabellendatei (.csv, .txt, .xlsx)").set_input_files(
+                {"name":"synthetic.csv","mimeType":"text/csv","buffer":data})
+            panel.get_by_label("Trennzeichen").select_option(";")
+            assert not [r for r in during if "/tabular-runtime/" in r[1]], "Interpreter loaded merely by selecting the file"
+            panel.get_by_role("button", name="Vorprüfung starten").click()
+            expect(panel.get_by_text("Tabellenbeobachtungen vorhanden",exact=True)).to_be_visible(timeout=90000)
+            expect(panel.get_by_text("SHA-256: "+hashlib.sha256(data).hexdigest(),exact=True)).to_be_visible()
+            expect(panel.get_by_text("001024",exact=True)).to_be_visible()
+            expect(panel.get_by_text("1.250,50",exact=True)).to_be_visible()
+            expect(panel.get_by_test_id("tabular-industry")).to_contain_text("Handwerk")
+            expect(panel.get_by_text("Keine Fallfreigabe",exact=True)).to_be_visible()
+            print("PASS mobile CSV: lazy same-origin runtime, exact hash, preserved text and selected industry")
+            wb=Workbook()
+            ws=wb.active
+            ws.title="Auftrag"
+            ws.append(["ID","Betrag","Formel"])
+            ws.append(["0001",1024,"=1+2"])
+            ws["B2"].number_format="000000"
+            second=wb.create_sheet("Stunden")
+            second.append(["002","  Original  "])
+            buf=BytesIO()
+            wb.save(buf)
+            wb.close()
+            xlsx=buf.getvalue()
+            panel.get_by_label("Tabellendatei (.csv, .txt, .xlsx)").set_input_files(
+                {"name":"synthetic.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":xlsx})
+            expect(panel.get_by_text("Tabellenbeobachtungen vorhanden",exact=True)).to_have_count(0)
+            panel.get_by_role("button", name="Vorprüfung starten").click()
+            expect(panel.get_by_text("Tabellenbeobachtungen vorhanden",exact=True)).to_be_visible(timeout=90000)
+            expect(panel.get_by_text("SHA-256: "+hashlib.sha256(xlsx).hexdigest(),exact=True)).to_be_visible()
+            expect(panel.get_by_text("0001",exact=True)).to_be_visible()
+            expect(panel.get_by_text("=1+2",exact=True)).to_be_visible()
+            expect(panel.get_by_text("Formeltext · nicht ausgeführt",exact=True)).to_be_visible()
+            expect(panel.get_by_text("Format: 000000",exact=True)).to_be_visible()
+            panel.get_by_label("Tabelle",exact=True).select_option("1")
+            expect(panel.get_by_text("002",exact=True)).to_be_visible()
+            for width in (390,320):
+                page.set_viewport_size({"width":width,"height":844})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"horizontal overflow {width}"
+            print("PASS mobile XLSX: real worksheet selection, formula text and number-format observation")
+            # Changing only industry cancels and clears the previous observation.
+            profiles.select_option("retail")
+            expect(panel.get_by_text("Tabellenbeobachtungen vorhanden",exact=True)).to_have_count(0)
+            expect(panel.get_by_role("button",name="Vorprüfung starten")).to_be_disabled()
+            panel.get_by_label("Tabellendatei (.csv, .txt, .xlsx)").set_input_files(
+                {"name":"bad.xlsx","mimeType":"application/octet-stream","buffer":b"not a workbook"})
+            panel.get_by_role("button",name="Vorprüfung starten").click()
+            expect(panel.get_by_role("alert")).to_be_visible(timeout=90000)
+            expect(panel.get_by_text("Tabellenbeobachtungen vorhanden",exact=True)).to_have_count(0)
+            panel.get_by_label("Tabellendatei (.csv, .txt, .xlsx)").set_input_files(
+                {"name":"cancel.csv","mimeType":"text/csv","buffer":data})
+            panel.get_by_role("button",name="Vorprüfung starten").click()
+            panel.get_by_role("button",name="Abbrechen").click()
+            expect(panel.get_by_role("button",name="Vorprüfung starten")).to_be_disabled()
+            expect(panel.get_by_text("Tabellenbeobachtungen vorhanden",exact=True)).to_have_count(0)
+            assert page.evaluate("JSON.stringify(localStorage)")==baseline
+            assert not [r for r in during if r[0]!="GET" or "/api/" in r[1]], during
+            assert not unexpected,unexpected
+            assert not errors,errors
+            print("PASS malformed workbook blocked, context change and cancellation clear results; no API/upload/storage")
             browser.close()
     finally:
         process.terminate()
