@@ -28,7 +28,7 @@ function TabularReportView({report}:{report:TabularReport}) {
       <code className="mt-1 block break-all text-muted-foreground">SHA-256: {report.receipt.sha256}</code>
     </div>
     <label className="block text-sm font-medium">Tabelle
-      <select value={sheetIndex} onChange={event=>{setSheetIndex(Number(event.target.value));setColumnPage(0);}}
+      <select aria-label="Tabelle" value={sheetIndex} onChange={event=>{setSheetIndex(Number(event.target.value));setColumnPage(0);}}
         className="mt-1 block w-full min-w-0 rounded-lg border bg-background px-2 py-2 text-sm">
         {report.sheets.map((item,i)=><option key={i} value={i}>{item.name}</option>)}
       </select>
