@@ -1,8 +1,5 @@
-import pandas as pd
+"""The old text entry uses the existing delimited reader, never a second parser."""
+from .load_csv import load_csv
 
-def load_text(file_path: str):
-    """Load text file and return DataFrame."""
-    try:
-        return pd.read_csv(file_path)
-    except Exception as e:
-        raise ValueError(f"text konnte nicht geladen werden: {e}")
+def load_text(data: bytes, delimiter='\t'):
+    return load_csv(data, delimiter)

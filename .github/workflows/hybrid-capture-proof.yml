@@ -18,6 +18,17 @@ on:
       - 'api-server/src/services/addressableNorthwind.ts'
       - 'frontend/mobile-app/src/lib/bridge-edifact/**'
       - 'frontend/mobile-app/src/components/LocalSourceInspectionPanel.tsx'
+      - 'frontend/mobile-app/src/components/IndustrySourceGuide.tsx'
+      - 'frontend/mobile-app/src/lib/industry-catalog.generated.json'
+      - 'frontend/mobile-app/src/pages/HomePage.tsx'
+      - 'python-backend/app/industry.py'
+      - 'scripts/verification/generate-industry-catalog.py'
+      - 'backend/ingestion/load_*.py'
+      - 'backend/ingestion/tabular_contract.py'
+      - 'backend/ingestion/requirements-tabular.txt'
+      - 'backend/ingestion_main.py'
+      - 'backend/tests/test_tabular_ingestion.py'
+      - 'tests/decision-integrity/industry-tabular-boundary.test.mjs'
       - 'frontend/mobile-app/src/pages/SourcesPage.tsx'
       - 'frontend/mobile-app/tests/bridge-local-source-intake.test.mjs'
       - 'tests/browser/test_local_source_intake.py'
@@ -51,6 +62,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Original industry profiles and shared local tabular gate
+        run: |
+          python scripts/verification/generate-industry-catalog.py --check
+          python -m pip install -r backend/ingestion/requirements-tabular.txt
+          python -m unittest backend.tests.test_tabular_ingestion -v
+          node --test tests/decision-integrity/industry-tabular-boundary.test.mjs
       - name: Existing SAP metadata and publication audit counterchecks
         run: python -m unittest discover -s scripts/tests -p "test_*sap*.py" -v
       - name: Existing pinned headless browser runtime

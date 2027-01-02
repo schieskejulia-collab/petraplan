@@ -1,0 +1,105 @@
+{
+  "source": "python-backend/app/industry.py",
+  "industries": [
+    {
+      "id": "cleaning",
+      "label": "Reinigung & Facility",
+      "typicalIntegrations": [
+        "CSV-Import",
+        "iCal-Sync",
+        "E-Mail-Parsing",
+        "SMS-Benachrichtigung"
+      ]
+    },
+    {
+      "id": "care",
+      "label": "Pflege & Betreuung",
+      "typicalIntegrations": [
+        "CSV-Import",
+        "PDF-OCR",
+        "Abrechnungs-API",
+        "Dienstplan-Export"
+      ]
+    },
+    {
+      "id": "handwerk",
+      "label": "Handwerk & Gewerbe",
+      "typicalIntegrations": [
+        "CSV-Export",
+        "PDF-OCR",
+        "DATEV-Export",
+        "E-Rechnung"
+      ]
+    },
+    {
+      "id": "construction",
+      "label": "Bau & Renovierung",
+      "typicalIntegrations": [
+        "CSV-Export",
+        "PDF-OCR",
+        "DWG-Export",
+        "Baufortschritt-API"
+      ]
+    },
+    {
+      "id": "delivery",
+      "label": "Logistik & Lieferung",
+      "typicalIntegrations": [
+        "REST-API",
+        "Webhooks",
+        "GPS-Tracking",
+        "CSV-Import"
+      ]
+    },
+    {
+      "id": "coaching",
+      "label": "Coaching & Beratung",
+      "typicalIntegrations": [
+        "iCal-Sync",
+        "Webhooks",
+        "Zahlungs-API",
+        "Video-API"
+      ]
+    },
+    {
+      "id": "agency",
+      "label": "Marketing & Agentur",
+      "typicalIntegrations": [
+        "REST-API",
+        "Webhooks",
+        "CSV-Export",
+        "Social-Media-API"
+      ]
+    },
+    {
+      "id": "gastronomy",
+      "label": "Gastronomie",
+      "typicalIntegrations": [
+        "POS-API",
+        "CSV-Export",
+        "PDF-OCR",
+        "Lieferplattform-API"
+      ]
+    },
+    {
+      "id": "retail",
+      "label": "Handel & Retail",
+      "typicalIntegrations": [
+        "REST-API",
+        "CSV-Import",
+        "XML-Feed",
+        "Lager-API"
+      ]
+    },
+    {
+      "id": "wellness",
+      "label": "Wellness & Beauty",
+      "typicalIntegrations": [
+        "iCal-Sync",
+        "REST-API",
+        "SMS-Benachrichtigung",
+        "Zahlungs-API"
+      ]
+    }
+  ]
+}

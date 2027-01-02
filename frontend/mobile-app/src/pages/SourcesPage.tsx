@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
+import IndustrySourceGuide from '@/components/IndustrySourceGuide';
 import LocalSourceInspectionPanel from '@/components/LocalSourceInspectionPanel';
 import { buildCapabilityProfile } from '@/lib/bridge-capability-profile';
 import { checkNorthwindSource, listSources, type PetraPlanSource, type SourceHealthResponse } from '@/lib/source-client';
@@ -60,6 +61,7 @@ export default function SourcesPage() {
       {error && <p className="rounded-xl border p-3 text-sm">{error}</p>}
       {!loading && !source && !error && <p className="rounded-xl border p-3 text-sm">Keine Serverquelle eingerichtet.</p>}
 
+      <IndustrySourceGuide />
       <LocalSourceInspectionPanel openReports={() => setLocation('/reports')} />
 
       {source && <>
