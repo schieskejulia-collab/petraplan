@@ -6,7 +6,7 @@ const areas = [
   { href: "/cases", title: "Fälle & Rechnungen", description: "Rechnung importieren, Fälle prüfen und Entscheidungen nachvollziehen.", icon: FileCheck2, note: "Anmeldung · Datenbank gesperrt" },
   { href: "/reports", title: "SAP-Prüfberichte", description: "Gespeicherte Adapterläufe öffnen und Originalbelege verfolgen.", icon: Files, note: "Lokale Berichtsdatei" },
   { href: "/reports/orders", title: "Regel- & Übertragungsberichte", description: "Gespeicherte Regelläufe und kontrollierte Abrufe untersuchen.", icon: ShieldCheck, note: "Lokale Berichtsdatei" },
-  { href: "/sources", title: "Quellen", description: "Datenherkunft, Fähigkeiten und Lesetest der angebundenen Quelle.", icon: Database, note: "Northwind-Snapshot" },
+  { href: "/sources", title: "Branchen & Quellen", description: "Vorhandene Branchenprofile, lokale Auftragsexporte und geprüfte Datenwege.", icon: Database, note: "Read-only · Quellen und Grenzen" },
   { href: "/address", title: "Direktzugriff", description: "Datenadressen und Zuordnungsvorschläge untersuchen.", icon: MapPin, note: "Serverzugriff gesperrt" },
 ] as const;
 

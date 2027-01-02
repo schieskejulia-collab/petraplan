@@ -1,0 +1,295 @@
+{
+  "d": {
+    "results": [
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000001')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000001')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000001",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1793577600000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "94.50",
+        "OverallSDProcessStatus": "S3",
+        "PurchaseOrderByCustomer": "SYN-PO-0001"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000002')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000002')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000002",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0002",
+        "CreationDate": "/Date(1793577600000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "370.00",
+        "OverallSDProcessStatus": "S2",
+        "PurchaseOrderByCustomer": "SYN-PO-0002"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000003')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000003')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000003",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0003",
+        "CreationDate": "/Date(1793664000000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "160.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0003"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000004')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000004')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000004",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1793664000000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "60.97",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0004"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000005')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000005')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000005",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0002",
+        "CreationDate": "/Date(1793750400000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "100.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0005"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000006')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000006')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000006",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0003",
+        "CreationDate": "2026-11-06",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "34.99",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0006"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000007')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000007')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000007",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1793836800000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "35.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0007"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000008')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000008')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000008",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0002",
+        "CreationDate": "/Date(1793923200000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "50.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0008"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000009')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000009')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000009",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0003",
+        "CreationDate": "/Date(1793923200000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "62.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0009"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000010",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1794182400000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "75.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0010"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000010')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000010')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000010",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1794182400000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "85.00",
+        "OverallSDProcessStatus": "S2",
+        "PurchaseOrderByCustomer": "SYN-PO-0010"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000011')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000011')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000011",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0002",
+        "CreationDate": "/Date(1794268800000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "120.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0011"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000013')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000013')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000013",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0003",
+        "CreationDate": "/Date(1794355200000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "15.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0013"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000014')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000014')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000014",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1794441600000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "2.33",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0014"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000015')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000015')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000015",
+        "SalesOrderType": "ZS02",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0002",
+        "CreationDate": "/Date(1794528000000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "40.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0015"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000016')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000016')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000016",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0003",
+        "CreationDate": "/Date(1794787200000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "60.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0016"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000017')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000017')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000017",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0001",
+        "CreationDate": "/Date(1794873600000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "48.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0017"
+      },
+      {
+        "__metadata": {
+          "id": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000018')",
+          "uri": "https://synthetic.invalid/sap/opu/odata/sap/ZSYNTH_SALES_ORDER_SRV/A_SalesOrder('9000000018')",
+          "type": "ZSYNTH_SALES_ORDER_SRV.A_SalesOrder"
+        },
+        "SalesOrder": "9000000018",
+        "SalesOrderType": "ZS01",
+        "SalesOrganization": "SY01",
+        "SoldToParty": "SYN-C-0002",
+        "CreationDate": "/Date(1794873600000)/",
+        "TransactionCurrency": "EUR",
+        "TotalNetAmount": "9.00",
+        "OverallSDProcessStatus": "S1",
+        "PurchaseOrderByCustomer": "SYN-PO-0018"
+      }
+    ],
+    "__count": "18"
+  }
+}

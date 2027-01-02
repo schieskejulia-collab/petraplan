@@ -80,6 +80,14 @@ function InvoiceSnapshot({ snapshot, visuallyConfirmed }: {
           ))}
         </div>
       )}
+      {snapshot.strictHybrid && (
+        <div className="space-y-1 rounded-lg border p-3 text-sm">
+          <p className="font-semibold">PDF/A-3b und Hybrid-Nachweis</p>
+          <p>{!snapshot.strictHybrid.proofBound ? "Nachweis nicht eindeutig gebunden – gesperrt." : snapshot.strictHybrid.pdfaAccepted ? "veraPDF-Prüfung bestanden." : "veraPDF-Prüfung nicht bestanden."}</p>
+          {snapshot.strictHybrid.proofBound && <p>{snapshot.strictHybrid.hybridMatched ? "Container und geprüfte PDF/XML-Werte stimmen überein. Sichtprüfung bleibt Pflicht." : "Hybrid-Prüfung blockiert."}</p>}
+          {snapshot.strictHybrid.reportSha256 && <code className="block break-all text-xs">PDF/A-Nachweis SHA-256: {snapshot.strictHybrid.reportSha256}</code>}
+        </div>
+      )}
       {payable && (
         <details className="rounded-lg border p-3 text-sm">
           <summary className="cursor-pointer font-medium">XML-Fundstelle zum Zahlbetrag (BT-115)</summary>
@@ -190,9 +198,10 @@ function InvoiceReview({ recordId, snapshot, onChanged }: {
   const [pdfAmount, setPdfAmount] = useState("");
   const [pdfCurrency, setPdfCurrency] = useState("");
   const [pdfPagesChecked, setPdfPagesChecked] = useState(false);
-  const availableReview = Boolean(access?.can_review && access.review_ready
+  const hybridReady = !snapshot.strictHybrid || (snapshot.strictHybrid.proofBound && snapshot.strictHybrid.pdfaAccepted && snapshot.strictHybrid.hybridMatched);
+  const availableReview = Boolean(hybridReady && access?.can_review && access.review_ready
     && (!pdf || snapshot.exception?.usable || (pdf.status === "NEEDS_VISUAL_CONFIRMATION" && snapshot.proof?.accepted)));
-  const availableRelease = Boolean(access?.release_ready);
+  const availableRelease = Boolean(hybridReady && access?.release_ready);
   const completePdfReview = !pdf || snapshot.exception?.usable || (originalPdf.opened && pdfPagesChecked
     && /^-?[0-9]{1,18}(?:[.,][0-9]{1,2})?$/.test(pdfAmount.trim()) && /^[A-Z]{3}$/.test(pdfCurrency.trim().toUpperCase()));
   useEffect(() => {
@@ -238,7 +247,7 @@ function InvoiceReview({ recordId, snapshot, onChanged }: {
         Original-PDF herunterladen
       </button>}
       {originalPdf.error && <p role="alert">{originalPdf.error}</p>}
-      {pdf && ["DIFFERENT","NOT_COMPARABLE"].includes(pdf.status) && snapshot.proof?.accepted
+      {!snapshot.strictHybrid && pdf && ["DIFFERENT","NOT_COMPARABLE"].includes(pdf.status) && snapshot.proof?.accepted
         && <InvoiceExceptionForm recordId={recordId} snapshot={snapshot} access={access}
           originalDownloaded={originalPdf.opened} onChanged={onChanged} />}
       {availableReview && pdf && !snapshot.exception?.usable && <div className="space-y-2">

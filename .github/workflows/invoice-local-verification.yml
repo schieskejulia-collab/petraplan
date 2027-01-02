@@ -67,7 +67,7 @@ jobs:
           npx tsc -p tsconfig.decision-tests.json
           npm run build --prefix frontend/mobile-app
           python -m unittest backend.tests.test_invoice backend.tests.test_invoice_pdf backend.tests.test_kosit_contract backend.tests.test_invoice_duplicate_signals -v
-          node --test tests/decision-integrity/invoice-case.test.mjs tests/decision-integrity/invoice-worker.test.mjs tests/decision-integrity/invoice-exception.test.mjs tests/decision-integrity/invoice-duplicates.test.mjs tests/decision-integrity/invoice-duplicate-enforcement.test.mjs
+          node --test tests/decision-integrity/invoice-case.test.mjs tests/decision-integrity/invoice-worker.test.mjs tests/decision-integrity/invoice-shared-capture.test.mjs tests/decision-integrity/invoice-exception.test.mjs tests/decision-integrity/invoice-duplicates.test.mjs tests/decision-integrity/invoice-duplicate-enforcement.test.mjs
           PETRAPLAN_DUPLICATE_BROWSER_OUTPUT="$GITHUB_WORKSPACE/.invoice-test-resources/invoice-duplicate-enforcement.json" python tests/browser/test_invoice_duplicate_enforcement.py
           node --test tests/decision-integrity/claim-freshness.test.mjs
           python tests/browser/test_invoice_flow.py

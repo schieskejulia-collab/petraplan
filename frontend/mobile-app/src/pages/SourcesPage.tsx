@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
+import IndustrySourceGuide from '@/components/IndustrySourceGuide';
+import LocalSourceInspectionPanel from '@/components/LocalSourceInspectionPanel';
 import { buildCapabilityProfile } from '@/lib/bridge-capability-profile';
 import { checkNorthwindSource, listSources, type PetraPlanSource, type SourceHealthResponse } from '@/lib/source-client';
 
@@ -9,6 +11,7 @@ function StateBadge({ children }: { children: React.ReactNode }) {
 
 export default function SourcesPage() {
   const [, setLocation] = useLocation();
+  const [industry,setIndustry]=useState('');
   const [source, setSource] = useState<PetraPlanSource | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,7 +60,10 @@ export default function SourcesPage() {
 
       {loading && <p className="text-sm text-muted-foreground">Lade Quellenprofil…</p>}
       {error && <p className="rounded-xl border p-3 text-sm">{error}</p>}
-      {!loading && !source && !error && <p className="rounded-xl border p-3 text-sm">Keine Quelle eingerichtet.</p>}
+      {!loading && !source && !error && <p className="rounded-xl border p-3 text-sm">Keine Serverquelle eingerichtet.</p>}
+
+      <IndustrySourceGuide selected={industry} setSelected={setIndustry} />
+      <LocalSourceInspectionPanel industry={industry} openReports={() => setLocation('/reports')} />
 
       {source && <>
         <section className="rounded-2xl border bg-card p-4 shadow-sm">

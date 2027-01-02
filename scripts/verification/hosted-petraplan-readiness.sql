@@ -17,7 +17,7 @@ from expected e left join pg_class c on c.relname=e.name and c.relkind in ('r','
 order by e.name;
 
 with expected(name,service_expected) as (values
- ('bridge_capture_invoice_case',true), ('bridge_commit_review',true),
+ ('bridge_capture_invoice_case',true), ('bridge_capture_hybrid_invoice_case',true), ('bridge_commit_review',true),
  ('bridge_release_case',true), ('bridge_revoke_case',true), ('bridge_current_release',true),
  ('bridge_claims_basis',true), ('bridge_claims_after_validation',true),
  ('bridge_check_invoice_exception',true), ('bridge_request_invoice_exception',true),
@@ -68,6 +68,14 @@ from expected e left join pg_class c on c.relname=e.table_name
  and c.relnamespace=(select oid from pg_namespace where nspname='public')
  left join pg_trigger t on t.tgrelid=c.oid and t.tgname=e.trigger_name and not t.tgisinternal
 order by e.table_name,e.trigger_name;
+
+-- Strict PDF capture is locked until the additive proof column and its bound
+-- are present. This only inspects the catalogue, never the invoice bytes.
+select 'column' as kind,'bridge_invoice_evidence.pdfa_report' as name,
+ case when exists(select 1 from information_schema.columns where table_schema='public'
+  and table_name='bridge_invoice_evidence' and column_name='pdfa_report' and data_type='bytea')
+  and exists(select 1 from pg_constraint where conrelid=to_regclass('public.bridge_invoice_evidence')
+  and conname='invoice_pdfa_report_bounded' and convalidated) then 'PRESENT_BOUND' else 'MISSING_OR_UNVERIFIED' end as status;
 
 select version,name from supabase_migrations.schema_migrations order by version;
 rollback;

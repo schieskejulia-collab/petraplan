@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectInvoiceFile, InvoiceUploadError } from '../capture-invoice-case.mjs';
+import { sharedCaptureConfig, sharedCaptureSelected, inspectSharedCapture } from './shared-capture-protocol.mjs';
 
 export const MAX_INVOICE_BYTES = 8 * 1024 * 1024;
 const MAX_REPORT_BYTES = 32 * 1024 * 1024;
@@ -92,7 +93,16 @@ export async function inspectViaWorker(bytes, { origin, token }, request = fetch
   }
 }
 
-export async function inspectConfiguredInvoice(bytes, env = process.env) {
+export async function inspectConfiguredInvoice(bytes, env = process.env, request = fetch) {
+  // Setting any shared configuration opts into the fail-closed boundary.
+  // Never downgrade to the old worker or to a local parser.
+  if (sharedCaptureSelected(env)) {
+    const config = sharedCaptureConfig(env);
+    if (!config) throw new InvoiceWorkerUnavailable();
+    if (isPdf(bytes) && !config.allowPdf) throw new InvoiceUploadError('PDF-Fallaufnahme über den gemeinsamen Worker ist noch nicht freigegeben.');
+    try { return await inspectSharedCapture(bytes, config, {fetcher:request}); }
+    catch { throw new InvoiceWorkerUnavailable(); }
+  }
   if (env.PETRAPLAN_INVOICE_WORKER_URL || env.PETRAPLAN_INVOICE_WORKER_TOKEN) {
     return inspectViaWorker(bytes, {
       origin: env.PETRAPLAN_INVOICE_WORKER_URL,

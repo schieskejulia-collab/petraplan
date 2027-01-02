@@ -17,6 +17,7 @@ Freigaben an nachvollziehbare Entscheidungen. PetraPlan ist **nicht Mila**.
 | App, Aufträge, Fälle, Prüfberichte | [Frontend](frontend/mobile-app/) |
 | API, Herkunft, Prüf-/Freigabelogik | [API](api/) · [Services](api-server/src/services/) |
 | Quellen und Formatadapter | [Backend-Ingestion](backend/ingestion/) |
+| Branchenprofile und lokaler Tabellenprüfpfad | [Gemeinsamer Eingang](docs/industry-tabular-intake.md) |
 | Referenzdaten | [Northwind](api-server/src/services/pinnedNorthwind.ts) |
 | E-Rechnung, KoSIT, PDF, OCR | [Rechnungsvertrag](docs/invoice-contract.md) · [Worker](scripts/invoice-worker/) |
 | Dubletten, Ausnahme, Freigabe | [Rechnungsteststrecke](docs/invoice-hosted-test-runbook.md) · [Dubletten](docs/invoice-duplicate-enforcement-design.md) |

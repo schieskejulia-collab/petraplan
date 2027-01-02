@@ -152,3 +152,7 @@ __pycache__/
 # Netlify local project link and proof bundle
 .netlify/
 .hosted-bundle.mjs
+
+# Deterministically staged browser interpreter (not repository source)
+/frontend/mobile-app/public/tabular-runtime/
+/scripts/browser-tabular/node_modules/

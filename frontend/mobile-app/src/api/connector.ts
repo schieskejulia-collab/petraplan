@@ -116,6 +116,13 @@ export interface InvoiceCaseSnapshot {
     usable: boolean;
   };
   pdfComparison: { status: string; sha256: string; candidates: Array<{ page: number; amount: string | null }> } | null;
+  /** Presence blocks legacy exceptions even when stored proof cannot be established. */
+  strictHybrid?: {
+    proofBound: boolean;
+    pdfaAccepted: boolean;
+    hybridMatched: boolean;
+    reportSha256: string | null;
+  } | null;
   proof: {
     engine: string | null;
     scenario: string | null;

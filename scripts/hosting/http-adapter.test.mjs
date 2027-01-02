@@ -88,3 +88,14 @@ test('case-insensitive duplicate UUIDs lock pilot before authentication',async()
  const h2=createHostedHandler({routes,authenticate:async()=>({user:{id},role:{active:true}}),environment:()=>({...env,PETRAPLAN_HOSTED_PILOT_UIDS:id.toUpperCase()})});
  assert.equal((await call(h2,'/api/cases/a',{headers:auth})).status,200);
 });
+
+test('readiness never reports a partially configured shared capture transport ready', async()=>{
+ const H='a'.repeat(64), origin='https://petraplan.example.invalid';
+ const old={PETRAPLAN_INVOICE_WORKER_URL:'http://127.0.0.1:8080',PETRAPLAN_INVOICE_WORKER_TOKEN:'old'};
+ const ready={PETRAPLAN_SHARED_CAPTURE_ENABLED:'1',PETRAPLAN_SHARED_CAPTURE_URL:'https://worker.example.invalid/v1/capture',PETRAPLAN_SHARED_CAPTURE_KEY:H,PETRAPLAN_SHARED_CAPTURE_IMAGE_ID:'sha256:'+H};
+ for(const [env,expected] of [[old,true],[{...old,PETRAPLAN_SHARED_CAPTURE_ENABLED:'1'},false],[{...old,...ready},true]]){
+   const h=createHostedHandler({routes:[],authenticate:()=>null,environment:()=>env});
+   const result=await (await h(new Request(origin+'/api/hosting/readiness'))).json();
+   assert.equal(result.invoiceWorkerConfigured,expected); assert.equal(result.endToEndVerified,false);
+ }
+});
