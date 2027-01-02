@@ -1,19 +1,27 @@
 name: Hybrid capture persistence proof
 on:
   push:
-    branches: ['integration/hybrid-capture-petra-20270102']
+    branches: ['integration/hybrid-capture-petra-20270102', 'integration/local-source-intake-20270102']
   pull_request:
     paths:
       - 'supabase/migrations/*invoice_hybrid*'
       - 'scripts/invoice-worker/shared-capture-protocol.mjs'
       - 'tests/decision-integrity/invoice-hybrid-*'
+      - 'frontend/mobile-app/src/lib/bridge-local-source-intake.ts'
+      - 'frontend/mobile-app/src/lib/bridge-edifact/**'
+      - 'frontend/mobile-app/src/components/LocalSourceInspectionPanel.tsx'
+      - 'frontend/mobile-app/src/pages/SourcesPage.tsx'
+      - 'frontend/mobile-app/tests/bridge-local-source-intake.test.mjs'
+      - 'tests/browser/test_local_source_intake.py'
+      - 'scripts/verification/run-industry-fixture-proof.mjs'
+      - '.github/workflows/hybrid-capture-proof.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   isolated-db:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,9 +32,24 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm ci --prefix frontend/mobile-app
+      - run: npm run typecheck --prefix frontend/mobile-app
       - run: npm run build --prefix frontend/mobile-app
       - run: node --test dist/services/invoiceCaseRead.test.js
       - name: Synthetic transport and isolated PGlite schema/permissions
         run: node --test tests/decision-integrity/invoice-hybrid-artifact.test.mjs tests/decision-integrity/invoice-hybrid-persistence.test.mjs tests/decision-integrity/invoice-shared-capture.test.mjs tests/decision-integrity/invoice-worker.test.mjs scripts/hosting/http-adapter.test.mjs
       - name: Restore and check existing branch adapter fixture proof
         run: node scripts/verification/run-industry-fixture-proof.mjs
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Existing pinned headless browser runtime
+        run: |
+          python -m pip install playwright==1.62.0
+          npm install --prefix "$RUNNER_TEMP/browser-runtime" @sparticuz/chromium@158.0.0 --no-audit --no-fund
+          node --input-type=module - <<'JS' >> "$GITHUB_ENV"
+          const {default:chromium}=await import(process.env.RUNNER_TEMP+'/browser-runtime/node_modules/@sparticuz/chromium/build/index.js');
+          console.log('PETRAPLAN_CHROMIUM_PATH='+await chromium.executablePath());
+          JS
+      - name: Real local browser source page with no production connection
+        run: python tests/browser/test_local_source_intake.py

@@ -66,3 +66,40 @@ The invoice worker CI and these fixture checks are different evidence.
 | `tests/edifact/stinodino-proof-bundle.mjs` | `e845de5fb13b` | `30e57e5ede3f` |
 | `tests/edifact/stinodino-proof-bundle.test.mjs` | `e845de5fb13b` | `4e7897490bc0` |
 | `api-server/src/services/stinodinoClaimBoundary.test.ts` | `e845de5fb13b` | `d713faa126a2` |
+
+## 02.01.2027 — gemeinsamer lokaler Eingang im bestehenden Quellenbereich
+
+Die vorhandene Seite /sources kann jetzt optional lokale SAP-OData-V2-
+Testexporte (Kopf und optional separate Positionen) oder die begrenzte
+EDIFACT-ORDERS-D96A-Testnachricht lesen. Kein Upload, kein neuer Serverpfad,
+keine Datenbankanlage. Northwind, die vorhandene Ansicht archivierter
+SAP-Berichte und sämtliche Rechnungsfunktionen bleiben unverändert.
+
+Der neue kleine Eingangsadapter bindet die *exakten* ausgewählten Bytes
+mit WebCrypto SHA-256 an die vorhandenen Fundstellen. Er ruft den
+bestehenden SAP-v3-Adapter und den originalen StinoDino-Handoff auf.
+Letzterer und dessen Parser sind byte-identisch aus den alten Testpfaden
+in den geteilten Browser-Quellordner verschoben; Kompatibilitätsreexports
+erhalten alle historischen Tests. Keine zweite Implementierung.
+Die bestehende Quellstruktur- und Adaptervertragsprüfung liefert dieselben
+offenen Herkunfts-/Introspektionsbedingungen. Keine im Dateiinhalt
+behauptete Identität, Coverage oder Freigabe wird übernommen.
+Die lokale Sicht erzeugt keine UUID, kanonischen Wert, Claim, Entscheidung
+oder Fallakte; der echte bestehende Claim-Builder weist beide Kandidaten ab.
+
+Grenzen: 1 MiB je SAP-Datei, 256 KiB EDIFACT, gültiges UTF-8, begrenzte
+JSON-Tiefe/Elementzahl, keine unsicher darstellbaren Ganzzahlen;
+Anzeige der ersten 40 Beobachtungen/Befunde (Anzahl bleibt vollständig).
+JSON wird mit dem Standardparser gelesen: keine separate Prüfung auf
+doppelte JSON-Property-Namen und keine Behauptung lexikalisch identischer
+Wertdarstellung. Der Dateihash identifiziert die exakten Bytes, nicht ihre
+Herkunft oder Semantik. Kein vollständiger EDIFACT-/SAP-Live-Validator.
+Nur Testdateien; keine persistente Browserablage, Netzübertragung,
+geprüfte Quellenidentität oder automatische Fallanlage.
+
+Lesende Katalogprüfung am Originalprojekt am 02.01.: 49 öffentliche
+Tabellen, 48 Migrationen (letzte 20261128051000), alle 18 erwarteten
+RLS-Tabellen, 21 Funktions-ACLs und 15 Schutztrigger vorhanden/korrekt
+(54/54). Neue Hybrid-PDF-Spalte, RPC und Migrationshistorie noch nicht
+vorhanden (erwartet). Keine fachlichen Zeilen gelesen, kein Schema geändert.
+Dieser Katalogbefund ist keine vollständige DB- oder Live-Abnahme.
