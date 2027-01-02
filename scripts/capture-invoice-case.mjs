@@ -76,7 +76,9 @@ export async function inspectInvoiceFile(input, { jar, scenarios }) {
 
 export async function persistInvoiceCase(db, { recordId, expectedSnapshotId, actorId }, artifact) {
   const { rows } = await db.query(
-    'select public.bridge_capture_invoice_case($1, $2, $3, $4, $5, $6, $7) as result',
+    artifact.result.strictHybrid
+      ? 'select public.bridge_capture_hybrid_invoice_case($1, $2, $3, $4, $5, $6, $7) as result'
+      : 'select public.bridge_capture_invoice_case($1, $2, $3, $4, $5, $6, $7) as result',
     [recordId, expectedSnapshotId ?? null, actorId, artifact.invoice, artifact.report, artifact.result, artifact.pdf ?? null],
   );
   return rows[0].result;

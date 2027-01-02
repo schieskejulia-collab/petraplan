@@ -15,6 +15,13 @@ export interface InvoiceCaseSnapshot {
     usable: boolean;
   };
   pdfComparison: { status: string; sha256: string; candidates: Array<{ page: number; amount: string | null }> } | null;
+  /** Presence blocks legacy exceptions even when stored proof cannot be established. */
+  strictHybrid?: {
+    proofBound: boolean;
+    pdfaAccepted: boolean;
+    hybridMatched: boolean;
+    reportSha256: string | null;
+  } | null;
   proof: {
     engine: string | null;
     scenario: string | null;
@@ -95,6 +102,25 @@ export function buildInvoiceCaseSnapshots(
         return typeof row?.page === 'number' ? [{ page: row.page, amount: string(row.amount) }] : [];
       }),
     } : null;
+    const hybrid = object(result?.strictHybrid);
+    const pdfa = object(hybrid?.pdfaEvidence), container = object(hybrid?.hybridEvidence);
+    const pdfaHash = string(pdfa?.reportSha256);
+    // Evidence metadata is displayed only when bound to the same persisted
+    // PDF/source/validation. Never fetch full PDF/A bytes into a case summary.
+    const strictHybrid = result && Object.hasOwn(result,'strictHybrid') ? {
+      proofBound: Boolean(proof && pdfComparison && pdfaHash && /^[a-f0-9]{64}$/.test(pdfaHash)
+        && hybrid?.contract === 'petraplan-hybrid-capture-v1'
+        && hybrid.manualVisualConfirmationRequired === true
+        && validationEvidence?.pdfa_report_sha256 === pdfaHash
+        && validationEvidence?.pdf_sha256 === pdfComparison.sha256
+        && pdfa?.pdfSha256 === pdfComparison.sha256 && container?.pdfSha256 === pdfComparison.sha256
+        && container?.xmlSha256 === sourceSha256 && comparison?.xmlSha256 === sourceSha256
+        && pdfa?.validator === 'veraPDF' && pdfa?.profile === '3b' && pdfa?.version === '1.28.2'
+        && pdfa?.jarSha256 === '442bf0d7f53f9ce30caa7b4d350ca9b0d86084b8cafe60ed4e6d67778a597c22'),
+      pdfaAccepted: pdfa?.accepted === true,
+      hybridMatched: container?.status === 'MATCHED',
+      reportSha256: pdfaHash,
+    } : null;
     return {
       snapshotId,
       validationId,
@@ -105,6 +131,7 @@ export function buildInvoiceCaseSnapshots(
       payable: amount && path ? { value: amount, path, currency: string(object(payable?.currency)?.value) } : null,
       proof,
       pdfComparison,
+      strictHybrid: strictHybrid ? {...strictHybrid,pdfaAccepted:strictHybrid.proofBound&&strictHybrid.pdfaAccepted,hybridMatched:strictHybrid.proofBound&&strictHybrid.hybridMatched,reportSha256:strictHybrid.proofBound?strictHybrid.reportSha256:null} : null,
     };
   });
 }

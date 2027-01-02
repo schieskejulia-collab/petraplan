@@ -90,7 +90,7 @@ def setup(root):
     print("Regelstand bereit:",root)
 
 
-def check(source, resources, out, references=(), verapdf_jar=None):
+def check(source, resources, out, references=(), verapdf_jar=None, capture_embedded=False):
     r = {"version":VERSION, "timestampUTC":datetime.now(timezone.utc).isoformat(),
          "inputName":source.name, "inputSha256":None, "pdfEvidence":None,
          "technicalEvidence":None, "projection":None, "resourceVerification":False,
@@ -108,6 +108,11 @@ def check(source, resources, out, references=(), verapdf_jar=None):
             r["kind"] = "XML"
         projection = project_invoice(xml)
         r["projection"] = projection
+        # Capture uses exactly the bytes already parsed, never a second extraction.
+        # Only the caller-selected private RAM workspace receives this file.
+        if capture_embedded and r["pdfEvidence"] is not None:
+            with (out / "embedded-original.xml").open("xb") as stream:
+                stream.write(xml)
     except Exception as exc:
         r["decision"]["blockers"].append("INPUT_OR_OCR_ERROR: " + str(exc))
         return r
@@ -244,13 +249,14 @@ def main():
     c.add_argument("--resources",type=Path,default=ROOT/"resources")
     c.add_argument("--out",type=Path,default=ROOT/"ergebnisse")
     c.add_argument("--verapdf-jar",type=Path,help="Absoluter Pfad zur signaturgeprüften und gepinnten veraPDF-1.28.2-CLI-JAR (bei PDF zwingend)")
+    c.add_argument("--capture-embedded",action="store_true",help="Private capture workspace: preserve exact parsed attachment bytes")
     c.add_argument("--reference",type=Path,action="append",default=[],help="Explizit ausgewählte frühere XML-Rechnung zum Vergleich; wiederholbar")
     args=parser.parse_args()
     if args.cmd=="setup":
         setup(args.resources.resolve());return 0
     args.out.mkdir(parents=True,exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix="pruefung-",dir=args.out))
-    r=check(args.file,args.resources,out,args.reference,args.verapdf_jar)
+    r=check(args.file,args.resources,out,args.reference,args.verapdf_jar,args.capture_embedded)
     (out/"pruefbericht.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
     try:
         write_report(r,out/"pruefbericht.pdf")

@@ -99,7 +99,7 @@ export async function inspectConfiguredInvoice(bytes, env = process.env, request
   if (sharedCaptureSelected(env)) {
     const config = sharedCaptureConfig(env);
     if (!config) throw new InvoiceWorkerUnavailable();
-    if (isPdf(bytes)) throw new InvoiceUploadError('PDF-Fallaufnahme über den gemeinsamen Worker ist noch nicht freigegeben.');
+    if (isPdf(bytes) && !config.allowPdf) throw new InvoiceUploadError('PDF-Fallaufnahme über den gemeinsamen Worker ist noch nicht freigegeben.');
     try { return await inspectSharedCapture(bytes, config, {fetcher:request}); }
     catch { throw new InvoiceWorkerUnavailable(); }
   }

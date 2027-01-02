@@ -36,7 +36,7 @@ export function createInvoiceUploadHandler(authenticate = requireBridgeRole) {
         return res.status(415).json({ error: 'PDF-Upload ist für die lokale Testumgebung vorgesehen.' });
       }
       const artifact = await inspectConfiguredInvoice(content);
-      const { data, error } = await context.supabase.rpc('bridge_capture_invoice_case', {
+      const { data, error } = await context.supabase.rpc(artifact.result.strictHybrid ? 'bridge_capture_hybrid_invoice_case' : 'bridge_capture_invoice_case', {
         p_record_id: recordId,
         p_expected_snapshot_id: expectedSnapshotId,
         p_actor_id: context.user.id,
@@ -46,6 +46,7 @@ export function createInvoiceUploadHandler(authenticate = requireBridgeRole) {
         p_pdf: bytea(artifact.pdf),
       });
       if (error) {
+        if (error.code === 'PGRST202' && artifact.result.strictHybrid) return res.status(503).json({ error: 'PDF/A-Nachweisschema noch nicht freigegeben.' });
         if (error.code === 'PT409') return res.status(409).json({ error: 'Datei konnte dem aktuellen Fallstand nicht zugeordnet werden. Lade den Fall neu.' });
         if (error.code === 'PT403') return res.status(403).json({ error: 'Für diese Falländerung fehlt eine Berechtigung.' });
         throw error;
