@@ -2,7 +2,7 @@
 // database, additional parser or production bundle. Node 24 strips TS types;
 // the normal application TypeScript build remains a separate gate.
 import { stripTypeScriptTypes } from 'node:module';
-import { readFileSync,writeFileSync,mkdirSync,copyFileSync } from 'node:fs';
+import { readFileSync,writeFileSync,mkdirSync,copyFileSync,readdirSync } from 'node:fs';
 import { resolve,dirname,basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -11,7 +11,7 @@ const lib='frontend/mobile-app/src/lib/';
 const dest=resolve(root,'frontend/mobile-app/.bridge-test-build');
 mkdirSync(dest,{recursive:true});
 for(const p of [
-  ...['bridge-sap-catalogue-v1','bridge-sap-coverage-proof','bridge-sap-snapshot-adapter','bridge-sap-position-check','bridge-adapter-contract','bridge-source-observation','bridge-local-source-intake'].map(x=>lib+x+'.ts'),
+  ...['bridge-sap-catalogue-v1','bridge-sap-coverage-proof','bridge-sap-snapshot-adapter','bridge-sap-position-check','bridge-adapter-contract','bridge-source-observation','bridge-local-source-intake','bridge-source-admission'].map(x=>lib+x+'.ts'),
   'api-server/src/services/claimFromCandidate.ts','api-server/src/services/stinodinoClaimBoundary.test.ts',
 ]){
   const source=readFileSync(resolve(root,p),'utf8');
@@ -26,8 +26,9 @@ for (const name of ['stinodino-entry.mjs','stinodino-bridge-handoff.mjs']) {
   copyFileSync(resolve(root,lib,'bridge-edifact',name),resolve(ediDest,name));
 }
 const files=[
-  ...['bridge-sap-snapshot-adapter','bridge-sap-coverage-proof','bridge-sap-position-check','bridge-industry-fixture-boundary','bridge-local-source-intake'].map(x=>'frontend/mobile-app/tests/'+x+'.test.mjs'),
-  ...['stinodino-entry','stinodino-bridge-handoff','stinodino-math-evidence-gates','stinodino-proof-bundle'].map(x=>'tests/edifact/'+x+'.test.mjs'),
+  ...['bridge-sap-snapshot-adapter','bridge-sap-coverage-proof','bridge-sap-position-check','bridge-industry-fixture-boundary','bridge-local-source-intake','bridge-sap-one-order','bridge-sap-sandbox-transport','bridge-source-admission'].map(x=>'frontend/mobile-app/tests/'+x+'.test.mjs'),
+  ...readdirSync(resolve(root,'tests/edifact')).filter(x=>x.endsWith('.test.mjs')).sort().map(x=>'tests/edifact/'+x),
+  ...readdirSync(resolve(root,'scripts/tests')).filter(x=>/^sap-.*\.test\.mjs$/.test(x)).sort().map(x=>'scripts/tests/'+x),
   'frontend/mobile-app/.bridge-test-build/stinodinoClaimBoundary.test.js'
 ];
 const r=spawnSync(process.execPath,['--test',...files],{cwd:root,stdio:'inherit'});

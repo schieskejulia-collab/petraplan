@@ -40,7 +40,7 @@ type Capture = {
   profileId: string;
   profileDigest: string;
   order: string;
-  mode: "expanded" | "separate";
+  mode: "expanded" | "expanded_single" | "separate";
   issuedAt: string;
   receipts: SapReadReceipt[];
   batchDigest: string;
@@ -118,7 +118,9 @@ function paths(profile: SapReadProfile, order: string, mode: Capture["mode"]) {
   const expanded = new URL(`${root}/A_SalesOrder`);
   expanded.searchParams.set("$filter", `SalesOrder eq '${order}'`);
   expanded.searchParams.set("$expand", "to_Item");
-  return { headers: mode === "expanded" ? expanded.href : entity, items: entity + "/to_Item" };
+  const singleExpanded = new URL(entity);
+  singleExpanded.searchParams.set("$expand", "to_Item");
+  return { headers: mode === "expanded" ? expanded.href : mode === "expanded_single" ? singleExpanded.href : entity, items: entity + "/to_Item" };
 }
 function checkUrl(url: string, profile: SapReadProfile, pathname: string, continuation = false) {
   const parsed = new URL(url);
@@ -143,7 +145,7 @@ function countOf(collection: Record<string, unknown>): bigint | null {
 async function derive(profile: SapReadProfile, capture: Capture): Promise<{ batch: SapSnapshotBatch; canCompare: boolean; expiresAt: number }> {
   profileCheck(profile);
   requireThat(capture.version === 1 && capture.profileId === profile.id && capture.profileDigest === await digest(canonicalSapJson(profile)), "PROFILE_BINDING_MISMATCH");
-  requireThat(capture.mode === "expanded" || capture.mode === "separate", "CAPTURE_MODE_INVALID");
+  requireThat(capture.mode === "expanded" || capture.mode === "expanded_single" || capture.mode === "separate", "CAPTURE_MODE_INVALID");
   const expected = paths(profile, capture.order, capture.mode);
   requireThat(Array.isArray(capture.receipts) && capture.receipts.length > 0 && capture.receipts.length <= profile.maxPages + 1, "RECEIPT_LIMIT");
   requireThat(capture.receipts.reduce((total, receipt) => total + (typeof receipt.body === "string" ? encoder.encode(receipt.body).byteLength : MAX_TOTAL_BODY + 1), 0) <= MAX_TOTAL_BODY, "BODY_LIMIT");
@@ -180,7 +182,7 @@ async function derive(profile: SapReadProfile, capture: Capture): Promise<{ batc
     receipts: [first], rowOrigins: [{ reference: headerRef, path: capture.mode === "expanded" ? "/d/results/0" : "/d" }],
   } };
   let rows: unknown[] = [];
-  if (capture.mode === "expanded") {
+  if (capture.mode !== "separate") {
     requireThat(capture.receipts.length === 1 && plain(header.to_Item) && Array.isArray(header.to_Item.results) && !Object.hasOwn(header.to_Item, "__deferred"), "EXPANSION_SHAPE_INVALID");
     requireThat(!Object.hasOwn(header.to_Item, "__next"), "EXPANDED_PAGING_REQUIRES_SEPARATE_READ");
     rows = header.to_Item.results;
@@ -226,8 +228,9 @@ async function derive(profile: SapReadProfile, capture: Capture): Promise<{ batc
     requireThat(!keys.has(row.SalesOrderItem), "DUPLICATE_ITEM_KEY");
     keys.add(row.SalesOrderItem);
   }
+  // The new single-entity mode has no accepted comparison guarantee yet.
   let canCompare = profile.consistency.kind === "atomic_expansion" && capture.mode === "expanded";
-  if (profile.consistency.kind === "snapshot_header") {
+  if (profile.consistency.kind === "snapshot_header" && capture.mode !== "expanded_single") {
     const snapshot = first.snapshotToken;
     canCompare = typeof snapshot === "string" && snapshot.length > 0 && capture.receipts.every(receipt => receipt.snapshotToken === snapshot);
   }

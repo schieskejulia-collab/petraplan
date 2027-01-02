@@ -1,13 +1,21 @@
 name: Hybrid capture persistence proof
 on:
   push:
-    branches: ['integration/hybrid-capture-petra-20270102', 'integration/local-source-intake-20270102']
+    branches: ['integration/hybrid-capture-petra-20270102', 'integration/local-source-intake-20270102', 'integration/source-transport-20270102']
   pull_request:
     paths:
       - 'supabase/migrations/*invoice_hybrid*'
       - 'scripts/invoice-worker/shared-capture-protocol.mjs'
       - 'tests/decision-integrity/invoice-hybrid-*'
       - 'frontend/mobile-app/src/lib/bridge-local-source-intake.ts'
+      - 'frontend/mobile-app/src/lib/bridge-source-admission.ts'
+      - 'frontend/mobile-app/src/lib/bridge-sap-*.ts'
+      - 'frontend/mobile-app/tests/bridge-sap-*.test.mjs'
+      - 'frontend/mobile-app/tests/bridge-source-admission.test.mjs'
+      - 'scripts/sap-*'
+      - 'scripts/tests/*sap*'
+      - 'tests/edifact/**'
+      - 'api-server/src/services/addressableNorthwind.ts'
       - 'frontend/mobile-app/src/lib/bridge-edifact/**'
       - 'frontend/mobile-app/src/components/LocalSourceInspectionPanel.tsx'
       - 'frontend/mobile-app/src/pages/SourcesPage.tsx'
@@ -43,6 +51,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Existing SAP metadata and publication audit counterchecks
+        run: python -m unittest discover -s scripts/tests -p "test_*sap*.py" -v
       - name: Existing pinned headless browser runtime
         run: |
           python -m pip install playwright==1.62.0
@@ -53,3 +63,43 @@ jobs:
           JS
       - name: Real local browser source page with no production connection
         run: python tests/browser/test_local_source_intake.py
+
+  # At most the new branch's creation event. Do not fetch a live source on PR,
+  # manual workflow dispatch, subsequent pushes, or any failed offline proof.
+  # This is the original sandbox scope and recipient, never a production ERP.
+  sap-sandbox-one-position:
+    needs: isolated-db
+    if: >-
+      github.repository == 'schieskejulia-collab/petraplan' &&
+      github.event_name == 'push' && github.event.created == true &&
+      github.ref == 'refs/heads/integration/source-transport-20270102'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compile the existing reader and shared admission without credentials
+        working-directory: frontend/mobile-app
+        run: npx --yes --package=typescript@5.9.3 tsc src/lib/bridge-sap-snapshot-adapter.ts src/lib/bridge-source-admission.ts --strict --target ES2022 --module ES2022 --moduleResolution bundler --skipLibCheck --outDir .bridge-test-build
+      - name: Read only the original SAP sandbox order and single observed position
+        env:
+          SAP_SANDBOX_API_KEY: ${{ secrets.SAP_SANDBOX_API_KEY }}
+          SAP_PRICING_ENCRYPTED_OUT: ${{ runner.temp }}/sap-position-pricing.encrypted.json
+        run: |
+          if [ -z "$SAP_SANDBOX_API_KEY" ]; then
+            echo "SAP_SANDBOX_KEY_UNAVAILABLE — no external request"
+            exit 1
+          fi
+          node scripts/sap-position-pricing-read.mjs
+      - name: Retain original recipient encrypted capture only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sap-position-pricing-encrypted-receipt
+          path: ${{ runner.temp }}/sap-position-pricing.encrypted.json
+          if-no-files-found: warn
+          retention-days: 7

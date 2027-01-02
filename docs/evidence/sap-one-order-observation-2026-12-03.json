@@ -1,0 +1,58 @@
+{
+  "provenance": {
+    "workflowRun": 47201186600,
+    "job": 144592957746,
+    "codeCommit": "2444e7009726a6b0f6e4e9f80cb802e256d4801b",
+    "url": "https://github.com/schieskejulia-collab/petraplan/actions/runs/47201186600",
+    "artifactId": 15772571674,
+    "artifactSha256": "d9bd700527f5e3f2115d273c537d73e668f7525e9e906bec37c21211be8bb462"
+  },
+  "report": {
+    "kind": "sap_one_order_observation_v1",
+    "status": "observed",
+    "reason": null,
+    "sourceMetadataMatched": true,
+    "requestedOrderCount": 1,
+    "observedHeaderCount": 1,
+    "observedItemCount": 1,
+    "receiptSignatureVerifiedAtCapture": true,
+    "readerKeyTrust": "run_local_self_check",
+    "coverage": "retrieval_closed",
+    "amountComparison": "not_comparable",
+    "semanticMapping": "UNRESOLVED",
+    "structurallyReadable": true,
+    "canonicalUseBlocked": true,
+    "originalsPreserved": true,
+    "unmodelledFieldObservations": 2,
+    "issueCounts": {
+      "SEMANTIC_MAPPING_UNCONFIRMED": 1,
+      "FIELD_ABSENT_FROM_CATALOGUE": 2,
+      "SNAPSHOT_CONSISTENCY_UNPROVEN": 1
+    },
+    "releaseAuthority": "none",
+    "writePolicy": "forbidden",
+    "bundleSha256": "7c5ac9ec50fe26c46bf8e2bfdc917e2f83ee262096527b45a26feca1c6fb4098",
+    "readerPublicKeySha256": "eace0f909752583db3c58336f6cd5d43edef63c5221a0a5ddb101b4ccaeccb4c",
+    "encryptedCaptureWritten": true
+  },
+  "privateRecheck": {
+    "artifactHashVerified": true,
+    "recipientAndGcmVerified": true,
+    "bundleHashMatchedPublicReport": true,
+    "readerKeyFingerprintMatchedPublicReport": true,
+    "historicalSignatureVerified": true,
+    "responseBodyHashesVerified": true,
+    "orderAndParentKeysMatched": true,
+    "originalItemValuesPreserved": true,
+    "fullBundlePrivatelyRetained": true,
+    "independentAcceptance": false,
+    "newFreshnessGrantIssued": false
+  },
+  "limits": [
+    "Bounded SAP sandbox observation only.",
+    "Run-local reader key, not a SAP signature or a production reader credential.",
+    "No independent expected source inventory or physical quantity proof.",
+    "No accepted snapshot consistency or amount comparison.",
+    "No price-condition data fetched; no canonical release."
+  ]
+}

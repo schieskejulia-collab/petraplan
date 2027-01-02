@@ -103,3 +103,59 @@ RLS-Tabellen, 21 Funktions-ACLs und 15 Schutztrigger vorhanden/korrekt
 (54/54). Neue Hybrid-PDF-Spalte, RPC und Migrationshistorie noch nicht
 vorhanden (erwartet). Keine fachlichen Zeilen gelesen, kein Schema geändert.
 Dieser Katalogbefund ist keine vollständige DB- oder Live-Abnahme.
+
+## 02.01.2027 — Transport, Quellenidentität und formatübergreifende Nachweise
+
+Die älteren Branches waren nicht leer. Der echte SAP-Sandbox-Abruf und
+Konditionsleser (historische öffentliche Nachweise 47201186600 und
+47230840592) stammen aus `feat/sap-one-position-pricing`
+(`238ba5035a088c84e8e480b39c350c4abc8e2915`). Der bestehende Leser,
+Metadatenvergleich, verschlüsselte Erfassung, Konditionsbeobachtung,
+Publikations-/Scope-Audit und deren Tests werden übernommen. Die alte
+Deckungsprüfung besitzt genau die zusätzliche Variante `expanded_single`;
+die vorhandene v3-Snapshot-/Positions-Rechenprüfung wird nicht ersetzt.
+Keine neue API, kein zweiter SAP-Client, keine automatische Preisregel.
+Der v3-Adapter bleibt byte-identisch zur zuletzt integrierten Fassung;
+die aktualisierte Deckungsprüfung ist byte-identisch zum archivierten
+Transportbranch.
+
+Das bisher ausschließlich im lokalen Dateieingang verwendete
+`assessAdapterContract`-Ergebnis und die gesperrte Fall-/Claim-Grenze sind
+in `bridge-source-admission.ts` als gemeinsame unverifizierte Aufnahme
+extrahiert. Der ursprüngliche Sandbox-Leser ruft sie direkt über seine
+tatsächlichen Antwort-Hashes auf. Selbst ein gültiger lauflokaler
+Ed25519-Nachweis und geschlossener Abruf sind keine unabhängige
+Geschäftsquellenidentität; `caseCreationAllowed=false`,
+`claimDraft=not_created`, `releaseAllowed=false`. Keine unbewiesene
+Datenstandgarantie, kein Betragsvergleich, keine Konditionssignatur.
+Die private Erfassung enthält den gemeinsamen Befund; die öffentliche
+Zusammenfassung enthält ausschließlich feste Statusfelder und Anzahlen/
+Hashes. Historische private Pakete werden weder neu erzeugt noch verändert.
+
+Alle vorhandenen EDIFACT-/Northwind-Checkpoint-, Adress-, Provenienz-,
+Revisions- und semantischen Drift-Gegenproben aus
+`e845de5fb13bfee445aee05d146a9de4168ccb51` wurden wieder angeschlossen.
+Die ursprüngliche Northwind-Positionsbeobachtungsfunktion ist eine rein
+additive Erweiterung des bestehenden Address-Layer-Moduls; bisherige
+persistente Projektion bleibt unverändert. Physische Indexpositionen
+sind keine stabilen IDs, Mengen/Einheiten und Qualifier keine
+bestätigte Bedeutung. Geänderte Quelle blockiert Wiederverwendung des
+alten Belegs; daraus folgt keine tatsächlich erfolgte Live-Widerrufung.
+Die historischen Tests nutzen weiterhin nur fiktive Daten.
+
+Ein einmaliger CI-Sandbox-Lauf ist an die erste Erstellung dieses
+Integrationszweigs und den Erfolg aller Offline-Gates gebunden.
+Vorhandene `SAP_SANDBOX_API_KEY`-Konfiguration und derselbe gepinnte
+öffentliche Empfängerschlüssel; kein neuer Schlüsselzugriff oder
+Export in den Client. Nur bekannte Sandbox-Metadaten, Auftrag 1 und
+dessen einzige beobachtete Position, GET-only, verschlüsselte Capture-
+Datei, höchstens sieben Tage Artefaktaufbewahrung. Im Fehlerfall keine
+unbegrenzte Alternative, keine neuen produktiven Quellen oder
+Datenbankänderung. Bei Metadatenabweichung erfolgt keine Auftragsabfrage.
+Die automatische CI liest keine Quelle bei Pull Requests oder
+späteren Pushes; die historischen Live-Workflows bleiben in ihren
+Ursprungsbranches.
+
+Lokale Gegenprüfung: 276 Node-Tests, 22 Python-Gegenproben, ohne Fehler.
+Der echte Sandbox-Read ist davon getrennt und muss anhand seines
+separaten Jobbefunds bewertet werden.

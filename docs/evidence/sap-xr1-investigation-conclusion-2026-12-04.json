@@ -1,0 +1,42 @@
+{
+  "kind": "sap_xr1_investigation_conclusion_v1",
+  "sourceWorkflowRun": "47230840592",
+  "sourceBundleSha256": "77de33b71ee662174457845f0f5fd67fc3d292b4533fe63381d9c2d1bf4c0012",
+  "scope": "investigation_of_existing_capture_only",
+  "investigationStatus": "closed_for_available_evidence",
+  "actualRoundingCause": "unproven",
+  "arithmeticResult": "reproducible_under_explicit_hypotheses",
+  "sourceError": "not_established",
+  "checks": {
+    "exactDecimalArithmetic": true,
+    "sixSingleMinorUnitAllocationsCompared": true,
+    "twoDifferentHypothesesMatchObservedVector": true,
+    "constructedDiscriminatorSeparatesHypotheses": true,
+    "sourceResponseHashesUnchanged": true
+  },
+  "hypothesesIdentifyActualEngine": false,
+  "vendorAlgorithmCertified": false,
+  "pricingProcedureRuleActivated": false,
+  "correctionPermitted": false,
+  "centToleranceIntroduced": false,
+  "priceApprovalPermitted": false,
+  "amountComparison": "not_comparable",
+  "pricingSignatureVerified": false,
+  "consistency": "unproven",
+  "releaseAuthority": "none",
+  "writePolicy": "forbidden",
+  "reopenOnlyWith": [
+    "case_bound_pricing_procedure_and_formula_configuration",
+    "actual_tax_engine_identity_and_version",
+    "applicable_rounding_configuration",
+    "tax_request_response_or_calculation_trace"
+  ],
+  "privateReport": "retained_separately_no_business_values_published",
+  "limits": [
+    "Closing this investigation does not approve the business case or price.",
+    "The minimal-absolute-error hypothesis is our mathematical model, not a certified vendor implementation.",
+    "Sandbox test-data documentation identifies neither the actual engine nor a static mock implementation.",
+    "A successful GET is not proof of a tax calculation at retrieval time.",
+    "No independent acceptance or new SAP request performed."
+  ]
+}

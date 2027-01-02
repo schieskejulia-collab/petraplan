@@ -1,4 +1,4 @@
-import { assessAdapterContract } from './bridge-adapter-contract.js';
+import { assessUnverifiedSourceAdmission } from './bridge-source-admission.js';
 import { observeSourceStructure } from './bridge-source-observation.js';
 import { adaptSapOrderSnapshots, type SapRowObservation, type SapSnapshotSource } from './bridge-sap-snapshot-adapter.js';
 import { proposeStinoDinoBridgeHandoff } from './bridge-edifact/stinodino-bridge-handoff.mjs';
@@ -22,19 +22,9 @@ export type LocalSourceInspection = {
   observations: Observation[];
   findings: Finding[];
   structure: ReturnType<typeof observeSourceStructure>;
-  contract: ReturnType<typeof assessAdapterContract>;
+  contract: ReturnType<typeof assessUnverifiedSourceAdmission>['contract'];
   parseState: 'BLOCKED' | 'OBSERVATIONS_ONLY';
-  gate: {
-    sourceIdentityVerified: false;
-    caseCreationAllowed: false;
-    canonicalRecord: null;
-    candidateConfirmation: 'not_confirmed';
-    claimDraft: 'not_created';
-    decisionSnapshot: 'not_created';
-    releaseAllowed: false;
-    persisted: false;
-    writePolicy: 'forbidden';
-  };
+  gate: ReturnType<typeof assessUnverifiedSourceAdmission>['gate'];
 };
 
 export function checkLocalSourceSize(kind: LocalSourceKind, bytes: number) {
@@ -138,20 +128,8 @@ export async function inspectLocalSource(input: LocalSourceInput): Promise<Local
   } else {
     throw new Error('Unbekannter Adapter.');
   }
-  const contract = assessAdapterContract({
-    sourceAddress: refs[0], sourceIdentity: 'unverified-local-export', sourceIdentityVerified: false,
-    adapterKind: input.kind === 'sap' ? 'sap' : 'other',
-    adapterName: input.kind === 'sap' ? 'sap-order-snapshot' : 'stinodino',
-    adapterVersion, accessMode: 'read_only',
-    metadataDiscovery: 'unknown', capabilityDiscovery: 'unknown',
-    errorSemantics: 'unknown', emptyResultSemantics: 'unknown', portability: 'unknown',
-    selfDescription: { tablesOrCollections: 'unknown', fields: 'unknown', dataTypes: 'unknown',
-      nullability: 'unknown', precisionAndScale: 'unknown' },
-    evidenceReferences: refs,
-  });
+  const admission = assessUnverifiedSourceAdmission({ kind: input.kind, origin: 'local_export',
+    adapterVersion, evidenceReferences: refs });
   return { kind: input.kind, adapterVersion, files, observations, observationCount: observations.length,
-    findings, structure, contract, parseState,
-    gate: { sourceIdentityVerified: false, caseCreationAllowed: false, canonicalRecord: null,
-      candidateConfirmation: 'not_confirmed', claimDraft: 'not_created', decisionSnapshot: 'not_created',
-      releaseAllowed: false, persisted: false, writePolicy: 'forbidden' } };
+    findings, structure, parseState, ...admission };
 }

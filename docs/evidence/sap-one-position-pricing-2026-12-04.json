@@ -1,0 +1,62 @@
+{
+  "provenance": {
+    "workflowRun": 47230840592,
+    "job": 144697202847,
+    "codeCommit": "829043ab2e643f5406e7be6120ed5dfbe372c779",
+    "url": "https://github.com/schieskejulia-collab/petraplan/actions/runs/47230840592",
+    "artifactId": 15787315198,
+    "artifactSha256": "a6f263e3032c6eeaf33c2647371957c1a31d08c1dcad56d0d87f857dd921d9e3"
+  },
+  "report": {
+    "kind": "sap_one_position_pricing_observation_v1",
+    "status": "observed",
+    "reason": null,
+    "observedHeaderCount": 1,
+    "observedItemCount": 1,
+    "pricingRowsObserved": 11,
+    "pricingPagesObserved": 1,
+    "pricingRetrieval": "terminal_observed_under_configured_scope",
+    "consistency": "unproven",
+    "amountComparison": "not_comparable",
+    "pricingSignatureVerified": false,
+    "readerPublicKeySha256": "ae8d512048ce261549b0bf742ece6d835008a2cf9c375481eea4a3ac9cab733c",
+    "releaseAuthority": "none",
+    "writePolicy": "forbidden",
+    "bundleSha256": "77de33b71ee662174457845f0f5fd67fc3d292b4533fe63381d9c2d1bf4c0012",
+    "encryptedCaptureWritten": true
+  },
+  "privateRecheck": {
+    "recipientAndGcmVerified": true,
+    "bundleHashMatchedWorkflowReport": true,
+    "readerKeyFingerprintMatchedWorkflowReport": true,
+    "embeddedOrderHistoricalSignatureVerified": true,
+    "orderBatchAndProfileHashesVerified": true,
+    "originalResponseHashesVerified": true,
+    "originalConditionRowsAnd517FieldPointersVerified": true,
+    "originalReceiptReplayMatched": true,
+    "parentAndUniqueConditionKeysMatched": true,
+    "fullBundlePrivatelyRetained": true,
+    "independentAcceptance": false,
+    "priceRuleApproved": false
+  },
+  "observedCounts": {
+    "statisticalTrue": 3,
+    "statisticalFalse": 8
+  },
+  "ci": {
+    "run": 47230873933,
+    "api": "success",
+    "mobile": "success",
+    "nodeTransportAndPricingTests": 28,
+    "newPricingTests": 4
+  },
+  "limits": [
+    "Bounded SAP sandbox read only; no source writes.",
+    "Run-local embedded order reader signature, not a SAP source signature or independent acceptance.",
+    "Condition receipts are not part of the signed order coverage.",
+    "Terminal observed under configured scope, not globally proven source completeness.",
+    "No common snapshot evidence or approved pricing procedure.",
+    "Arithmetic diagnostics do not enable amount comparison or a correction proposal.",
+    "No sap-pricing-procedure-v1, canonical release, or production readiness claimed."
+  ]
+}
